@@ -27,6 +27,22 @@ TELEGRAM_TOKEN = (os.environ.get("TELEGRAM_TOKEN") or "").strip()
 TELEGRAM_CHAT_ID = (os.environ.get("TELEGRAM_CHAT_ID") or "").strip()
 BUY_THRESHOLD = 65
 SELL_THRESHOLD = 38
+STATE_FILE = "signal_state.json"
+
+
+def load_state():
+    if os.path.exists(STATE_FILE):
+        try:
+            with open(STATE_FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {"signals": {}, "last_summary_date": ""}
+
+
+def save_state(state):
+    with open(STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False, indent=2)
 
 
 def safe_float(val, default=0.0):
@@ -182,45 +198,29 @@ def analyze_etf(ticker: str, name: str, category: str):
     daily_bull = price > ema20_d
     weekly_bull = price > ema20_w
     if daily_bull and weekly_bull:
-        mtf_status = "Günlük & Haftalık Uyumlu (Yükseliş)"
-        mtf_type = "bull"
+        mtf_status, mtf_type = "Günlük & Haftalık Uyumlu (Yükseliş)", "bull"
     elif not daily_bull and not weekly_bull:
-        mtf_status = "Günlük & Haftalık Uyumlu (Düşüş)"
-        mtf_type = "bear"
+        mtf_status, mtf_type = "Günlük & Haftalık Uyumlu (Düşüş)", "bear"
     else:
-        mtf_status = "Zaman Dilimi Çelişkisi"
-        mtf_type = "mixed"
+        mtf_status, mtf_type = "Zaman Dilimi Çelişkisi", "mixed"
 
     support = safe_float(daily["Low"].tail(20).min())
     resistance = safe_float(daily["High"].tail(20).max())
     stop_loss = safe_float(price - (1.5 * atr_d))
 
     if overall >= 75:
-        signal_label, signal_code = "GÜÇLÜ AL", "strong_buy"
+        signal_label, signal_code, emoji = "GÜÇLÜ AL", "strong_buy", "🟢"
     elif overall >= 60:
-        signal_label, signal_code = "AL / POZİTİF", "buy"
+        signal_label, signal_code, emoji = "AL / POZİTİF", "buy", "🟩"
     elif overall >= 45:
-        signal_label, signal_code = "NÖTR / İZLE", "neutral"
+        signal_label, signal_code, emoji = "NÖTR / İZLE", "neutral", "🟨"
     elif overall >= 30:
-        signal_label, signal_code = "TEMKİNLİ / SAT", "sell"
+        signal_label, signal_code, emoji = "TEMKİNLİ / SAT", "sell", "🟧"
     else:
-        signal_label, signal_code = "GÜÇLÜ SAT", "strong_sell"
+        signal_label, signal_code, emoji = "GÜÇLÜ SAT", "strong_sell", "🔴"
 
-    # Grafik için son 90 gün ve son 52 hafta
     d_tail = daily.tail(90)
     w_tail = weekly.tail(52)
-
-    chart_daily = {
-        "dates": [d.strftime("%d %b") for d in d_tail.index],
-        "close": [safe_float(x) for x in d_tail["Close"]],
-        "ema20": [safe_float(x) for x in ema20_d_s.tail(90)],
-        "ema50": [safe_float(x) for x in ema50_d_s.tail(90)],
-    }
-    chart_weekly = {
-        "dates": [d.strftime("%b %y") for d in w_tail.index],
-        "close": [safe_float(x) for x in w_tail["Close"]],
-        "ema20": [safe_float(x) for x in calc_ema(close_w, 20).tail(52)],
-    }
 
     return {
         "ticker": ticker,
@@ -233,6 +233,7 @@ def analyze_etf(ticker: str, name: str, category: str):
         "overall": overall,
         "signal_label": signal_label,
         "signal_code": signal_code,
+        "emoji": emoji,
         "mtf_status": mtf_status,
         "mtf_type": mtf_type,
         "rsi_d": rsi_d,
@@ -245,8 +246,17 @@ def analyze_etf(ticker: str, name: str, category: str):
         "resistance": resistance,
         "stop_loss": stop_loss,
         "reasons": reasons[:5],
-        "chart_daily": chart_daily,
-        "chart_weekly": chart_weekly,
+        "chart_daily": {
+            "dates": [d.strftime("%d %b") for d in d_tail.index],
+            "close": [safe_float(x) for x in d_tail["Close"]],
+            "ema20": [safe_float(x) for x in ema20_d_s.tail(90)],
+            "ema50": [safe_float(x) for x in ema50_d_s.tail(90)],
+        },
+        "chart_weekly": {
+            "dates": [d.strftime("%b %y") for d in w_tail.index],
+            "close": [safe_float(x) for x in w_tail["Close"]],
+            "ema20": [safe_float(x) for x in calc_ema(close_w, 20).tail(52)],
+        },
     }
 
 
@@ -263,8 +273,13 @@ def send_telegram(text: str):
 
 
 def main():
+    now_utc = datetime.now(timezone.utc)
+    today_str = now_utc.strftime("%Y-%m-%d")
+    state = load_state()
+    prev_signals = state.get("signals", {})
+
     all_results = []
-    alerts = []
+    changed_alerts = []
 
     for ticker, (name, cat) in ETFS.items():
         try:
@@ -272,36 +287,57 @@ def main():
             if not res:
                 continue
             all_results.append(res)
-            if res["overall"] >= BUY_THRESHOLD or res["overall"] <= SELL_THRESHOLD:
-                alerts.append(res)
+
+            # AKILLI HAFIZA: Sadece sinyal kodu değiştiyse ve kritik eşikteyse bildir
+            old_code = prev_signals.get(ticker)
+            new_code = res["signal_code"]
+            if new_code != old_code and (res["overall"] >= BUY_THRESHOLD or res["overall"] <= SELL_THRESHOLD):
+                changed_alerts.append((res, old_code))
+
+            prev_signals[ticker] = new_code
         except Exception as e:
             print(f"{ticker} analiz hatası: {e}")
 
     all_results.sort(key=lambda x: x["overall"], reverse=True)
 
-    # Web uygulaması için data.json dosyasını kaydet
-    payload = {
-        "updated_at": datetime.now(timezone.utc).strftime("%d.%m.%Y %H:%M UTC"),
-        "etfs": all_results,
-    }
+    # Web uygulaması için data.json kaydet
     with open("data.json", "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False)
-    print(f"data.json kaydedildi ({len(all_results)} ETF).")
+        json.dump(
+            {"updated_at": now_utc.strftime("%d.%m.%Y %H:%M UTC"), "etfs": all_results},
+            f,
+            ensure_ascii=False,
+        )
 
-    alerts.sort(key=lambda x: x["overall"], reverse=True)
-    for a in alerts:
+    # Sadece değişen sinyalleri Telegram'a gönder
+    for a, old_code in changed_alerts:
         reasons_md = "\n".join([f"• {r}" for r in a["reasons"][:4]])
+        change_note = "Yeni Sinyal" if not old_code else f"Durum Değişti ({old_code} → {a['signal_code']})"
         msg = (
-            f"🔔 *ABD ETF SİNYALİ: {a['ticker']}* — {a['signal_label']}\n"
+            f"🔔 *ABD ETF SİNYALİ: {a['ticker']}* — {a['emoji']} {a['signal_label']}\n"
+            f"📌 _{change_note}_\n"
             f"💲 *Fiyat:* ${a['price']:.2f} ({a['change_pct']:+.2f}%)\n"
             f"📊 *Genel Skor:* {a['overall']}/100 _(Kısa: {a['short_score']} | Uzun: {a['long_score']})_\n"
             f"🧭 *MTF:* {a['mtf_status']}\n\n"
             f"💡 *Neden Sinyal Verdi?*\n{reasons_md}\n\n"
             f"🛡 *Referanslar:*\n"
-            f"• Destek (20G): ${a['support']:.2f} | Direnç (20G): ${a['resistance']:.2f}\n"
-            f"• 1.5x ATR Stop Ref: ${a['stop_loss']:.2f} | RSI(1G/1H): {a['rsi_d']:.0f}/{a['rsi_w']:.0f}"
+            f"• Destek: ${a['support']:.2f} | Direnç: ${a['resistance']:.2f} | Stop: ${a['stop_loss']:.2f}"
         )
         send_telegram(msg)
+
+    # GÜN SONU BÜLTENİ: UTC 21:00 (TR 00:00) piyasa kapanışında günde 1 kez özet at
+    if now_utc.hour >= 21 and state.get("last_summary_date") != today_str and all_results:
+        lines = [f"📊 *ABD ETF GÜN SONU BÜLTENİ ({now_utc.strftime('%d.%m.%Y')})*\n"]
+        for r in all_results:
+            lines.append(
+                f"{r['emoji']} *{r['ticker']}*: ${r['price']:.2f} ({r['change_pct']:+.2f}%) | Skor: *{r['overall']}*"
+            )
+        lines.append("\n🌐 Canlı Terminal: https://madebyomer.github.io/bedava-calisan-bot/")
+        send_telegram("\n".join(lines))
+        state["last_summary_date"] = today_str
+
+    state["signals"] = prev_signals
+    save_state(state)
+    print(f"Tamamlandı: {len(all_results)} ETF, {len(changed_alerts)} yeni sinyal değişimi.")
 
 
 if __name__ == "__main__":
