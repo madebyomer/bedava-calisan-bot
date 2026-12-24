@@ -10,8 +10,8 @@ ETFS = [
     "XLK", "XLF", "XLE", "XLV", "SMH", "GLD", "TLT", "SCHD"
 ]
 
-TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN")
-TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
+TELEGRAM_TOKEN = (os.environ.get("TELEGRAM_TOKEN") or "").strip()
+TELEGRAM_CHAT_ID = (os.environ.get("TELEGRAM_CHAT_ID") or "").strip()
 # Sadece bu eşiklerin dışındaki sinyalleri bildir (Gürültüyü önler)
 BUY_THRESHOLD = 65
 SELL_THRESHOLD = 38
