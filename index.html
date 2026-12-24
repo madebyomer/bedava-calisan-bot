@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0b0f19" />
-  <title>ABD ETF Canlı Sinyal Terminali</title>
+  <title>ABD ETF Canlı Terminal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
@@ -19,9 +19,9 @@
     .badge-strong_sell { background: #7f1d1d; color: #f87171; border: 1px solid #dc2626; }
   </style>
 </head>
-<body class="min-h-screen pb-12">
+<body class="min-h-screen pb-14">
   <header class="sticky top-0 z-20 bg-[#0b0f19]/90 backdrop-blur border-b border-slate-800 px-4 py-3">
-    <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-lg font-bold text-white flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -29,26 +29,50 @@
         </h1>
         <p id="updatedAt" class="text-xs text-slate-400">Canlı veri yükleniyor...</p>
       </div>
-      <button onclick="loadData()" class="px-3 py-1.5 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700">
-        Yenile
-      </button>
+      <div class="flex items-center gap-2">
+        <div class="bg-slate-900 p-1 rounded-xl border border-slate-800 flex text-xs font-medium">
+          <button id="tabTerminal" onclick="switchTab('terminal')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white">Sinyaller</button>
+          <button id="tabPortfolio" onclick="switchTab('portfolio')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">Portföyüm</button>
+        </div>
+        <button onclick="loadData()" class="px-3 py-2 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl border border-slate-700">
+          Yenile
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 mt-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
-    <!-- Sol Liste: 14 ETF -->
+  <!-- SEKME 1: SİNYAL TERMİNALİ -->
+  <main id="viewTerminal" class="max-w-6xl mx-auto px-4 mt-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
     <section class="lg:col-span-5 space-y-2.5">
       <div class="flex items-center justify-between px-1">
-        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">14 Likit ABD ETF'si (Skora Göre)</h2>
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">14 Likit ABD ETF'si</h2>
         <span class="text-xs text-slate-500">%50 Kısa + %50 Uzun</span>
       </div>
       <div id="etfList" class="space-y-2"></div>
     </section>
-
-    <!-- Sağ Panel: Detay & Grafik & Açıklama -->
     <section id="detailPanel" class="lg:col-span-7 space-y-4">
       <div class="card p-5 text-center text-slate-400">Veri bekleniyor...</div>
     </section>
+  </main>
+
+  <!-- SEKME 2: KİŞİSEL PORTFÖYÜM -->
+  <main id="viewPortfolio" class="hidden max-w-4xl mx-auto px-4 mt-5 space-y-5">
+    <div id="portfolioSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+    <div class="card p-5 space-y-3">
+      <h2 class="text-sm font-bold text-white">Pozisyon Ekle / Güncelle <span class="text-xs font-normal text-slate-400">(Sadece bu cihazda saklanır)</span></h2>
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+        <select id="pTicker" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></select>
+        <input id="pQty" type="number" step="any" placeholder="Adet (örn: 10)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+        <input id="pCost" type="number" step="any" placeholder="Ort. Maliyet ($)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+        <button onclick="savePosition()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl px-4 py-2 text-sm">Kaydet</button>
+      </div>
+    </div>
+
+    <div class="card p-5 space-y-3">
+      <h2 class="text-sm font-bold text-white">Mevcut Pozisyonlarım</h2>
+      <div id="portfolioList" class="space-y-2.5"></div>
+    </div>
   </main>
 
   <script>
@@ -56,6 +80,16 @@
     let selectedTicker = null;
     let chartMode = 'daily';
     let priceChart = null;
+    let portfolio = JSON.parse(localStorage.getItem('my_etf_portfolio') || '{}');
+
+    function switchTab(tab) {
+      const isTerm = tab === 'terminal';
+      document.getElementById('viewTerminal').classList.toggle('hidden', !isTerm);
+      document.getElementById('viewPortfolio').classList.toggle('hidden', isTerm);
+      document.getElementById('tabTerminal').className = isTerm ? 'px-3 py-1.5 rounded-lg bg-emerald-600 text-white' : 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white';
+      document.getElementById('tabPortfolio').className = !isTerm ? 'px-3 py-1.5 rounded-lg bg-emerald-600 text-white' : 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white';
+      if (!isTerm) renderPortfolio();
+    }
 
     async function loadData() {
       try {
@@ -65,20 +99,89 @@
         allEtfs = data.etfs || [];
         document.getElementById('updatedAt').textContent = 'Son Güncelleme: ' + data.updated_at;
         if (!selectedTicker && allEtfs.length) selectedTicker = allEtfs[0].ticker;
+        populateTickerSelect();
         renderList();
         renderDetail();
+        renderPortfolio();
       } catch (e) {
-        document.getElementById('detailPanel').innerHTML = `
-          <div class="card p-6 text-center space-y-2">
-            <p class="text-amber-400 font-semibold">Henüz canlı veri oluşmadı</p>
-            <p class="text-sm text-slate-400">GitHub → Actions → Run workflow butonuna bir kez bastığında veriler buraya otomatik gelecek.</p>
-          </div>`;
+        document.getElementById('detailPanel').innerHTML = `<div class="card p-6 text-center text-amber-400">Canlı veri yüklenemedi.</div>`;
       }
     }
 
+    function populateTickerSelect() {
+      const sel = document.getElementById('pTicker');
+      sel.innerHTML = allEtfs.map(e => `<option value="${e.ticker}">${e.ticker} — ${e.name} ($${e.price.toFixed(2)})</option>`).join('');
+    }
+
+    function savePosition() {
+      const ticker = document.getElementById('pTicker').value;
+      const qty = parseFloat(document.getElementById('pQty').value);
+      const cost = parseFloat(document.getElementById('pCost').value);
+      if (!ticker || isNaN(qty) || qty <= 0 || isNaN(cost) || cost <= 0) return;
+      portfolio[ticker] = { qty, cost };
+      localStorage.setItem('my_etf_portfolio', JSON.stringify(portfolio));
+      document.getElementById('pQty').value = '';
+      document.getElementById('pCost').value = '';
+      renderPortfolio();
+    }
+
+    function deletePosition(ticker) {
+      delete portfolio[ticker];
+      localStorage.setItem('my_etf_portfolio', JSON.stringify(portfolio));
+      renderPortfolio();
+    }
+
+    function renderPortfolio() {
+      const entries = Object.entries(portfolio);
+      let totalVal = 0, totalCost = 0;
+
+      const rowsHtml = entries.map(([ticker, pos]) => {
+        const etf = allEtfs.find(x => x.ticker === ticker);
+        const livePrice = etf ? etf.price : pos.cost;
+        const val = pos.qty * livePrice;
+        const cost = pos.qty * pos.cost;
+        const pnl = val - cost;
+        const pnlPct = cost > 0 ? (pnl / cost) * 100 : 0;
+        totalVal += val;
+        totalCost += cost;
+        const pnlColor = pnl >= 0 ? 'text-emerald-400' : 'text-rose-400';
+
+        return `
+          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-white">${ticker}</span>
+                ${etf ? `<span class="text-[11px] px-2 py-0.5 rounded-full badge-${etf.signal_code}">${etf.signal_label}</span>` : ''}
+              </div>
+              <div class="text-xs text-slate-400 mt-1">${pos.qty} adet · Maliyet: $${pos.cost.toFixed(2)} · Canlı: $${livePrice.toFixed(2)}</div>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="text-right">
+                <div class="font-bold text-white">$${val.toFixed(2)}</div>
+                <div class="text-xs font-medium ${pnlColor}">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%)</div>
+              </div>
+              <button onclick="deletePosition('${ticker}')" class="text-xs text-slate-500 hover:text-rose-400 px-2 py-1">Sil</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      const netPnl = totalVal - totalCost;
+      const netPct = totalCost > 0 ? (netPnl / totalCost) * 100 : 0;
+      const netColor = netPnl >= 0 ? 'text-emerald-400' : 'text-rose-400';
+
+      document.getElementById('portfolioSummary').innerHTML = `
+        <div class="card p-4"><div class="text-xs text-slate-400">Toplam Değer</div><div class="text-xl font-bold text-white mt-1">$${totalVal.toFixed(2)}</div></div>
+        <div class="card p-4"><div class="text-xs text-slate-400">Toplam Maliyet</div><div class="text-xl font-bold text-slate-200 mt-1">$${totalCost.toFixed(2)}</div></div>
+        <div class="card p-4"><div class="text-xs text-slate-400">Net Kâr / Zarar</div><div class="text-xl font-bold ${netColor} mt-1">${netPnl >= 0 ? '+' : ''}$${netPnl.toFixed(2)}</div></div>
+        <div class="card p-4"><div class="text-xs text-slate-400">Getiri Oranı</div><div class="text-xl font-bold ${netColor} mt-1">${netPct >= 0 ? '+' : ''}${netPct.toFixed(2)}%</div></div>`;
+
+      document.getElementById('portfolioList').innerHTML = entries.length
+        ? rowsHtml
+        : `<p class="text-sm text-slate-400 text-center py-4">Henüz pozisyon eklemedin. Yukarıdan ETF seçip adet ve maliyetini girebilirsin.</p>`;
+    }
+
     function renderList() {
-      const el = document.getElementById('etfList');
-      el.innerHTML = allEtfs.map(e => {
+      document.getElementById('etfList').innerHTML = allEtfs.map(e => {
         const active = e.ticker === selectedTicker ? 'ring-2 ring-emerald-500 bg-slate-800/80' : 'hover:bg-slate-800/50';
         const chgColor = e.change_pct >= 0 ? 'text-emerald-400' : 'text-rose-400';
         return `
@@ -98,16 +201,8 @@
       }).join('');
     }
 
-    function selectEtf(ticker) {
-      selectedTicker = ticker;
-      renderList();
-      renderDetail();
-    }
-
-    function setChartMode(mode) {
-      chartMode = mode;
-      renderDetail();
-    }
+    function selectEtf(ticker) { selectedTicker = ticker; renderList(); renderDetail(); }
+    function setChartMode(mode) { chartMode = mode; renderDetail(); }
 
     function renderDetail() {
       const e = allEtfs.find(x => x.ticker === selectedTicker);
