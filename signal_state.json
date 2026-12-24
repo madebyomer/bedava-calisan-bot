@@ -1,0 +1,19 @@
+{
+  "signals": {
+    "SPY": "strong_buy",
+    "QQQ": "strong_buy",
+    "VOO": "strong_buy",
+    "VTI": "strong_buy",
+    "IWM": "neutral",
+    "DIA": "strong_buy",
+    "XLK": "neutral",
+    "XLF": "strong_buy",
+    "XLE": "strong_buy",
+    "XLV": "strong_buy",
+    "SMH": "sell",
+    "GLD": "strong_sell",
+    "TLT": "strong_sell",
+    "SCHD": "strong_buy"
+  },
+  "last_summary_date": "2026-12-24"
+}
