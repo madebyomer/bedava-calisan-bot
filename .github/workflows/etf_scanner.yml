@@ -1,45 +1,27 @@
-name
-:
-ABD ETF 7/24 Sinyal Tarayıcı
+name: ABD ETF 7/24 Sinyal Tarayıcı
 
-Copy path
+on:
+  schedule:
+    - cron: '0 14-21 * * 1-5'
+  workflow_dispatch:
 
-on
-:
+jobs:
+  scan-etfs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu indir
+        uses: actions/checkout@v4
 
-Copy path
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
 
-schedule
-:
+      - name: Kütüphaneleri yükle
+        run: pip install -r requirements.txt
 
-Copy path
-
-0
-:
-1 key
-
-Copy path
-workflow_dispatch
-:
-null
-
-Copy path
-
-jobs
-:
-
-Copy path
-
-scan-etfs
-:
-
-Copy path
-runs-on
-:
-ubuntu-latest
-
-Copy path
-
-steps
-:
-4 öğe
+      - name: ETF Tarayıcıyı Çalıştır
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python etf_bot.py
