@@ -2,9 +2,9 @@ name: ETF Sinyal Botu ve Web Güncelleme
 
 on:
   schedule:
-    # ABD piyasası açıkken (TR saatiyle yaklaşık 17:30, 20:30, 23:30 - hafta içi)
-    - cron: '30 14,17,20 * * 1-5'
-  workflow_dispatch: # İstediğin an GitHub'dan manuel çalıştırmak için
+    # Hafta içi her saat başı (14:35 - 21:35 UTC / TR saatiyle 17:35 - 00:35)
+    - cron: '35 14-21 * * 1-5'
+  workflow_dispatch:
 
 permissions:
   contents: write
