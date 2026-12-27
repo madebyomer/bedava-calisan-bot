@@ -1,304 +1,474 @@
 <!DOCTYPE html>
-<html lang="tr" class="dark">
+<html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#0b0f19" />
-  <title>ABD ETF Canlı Terminal</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ABD ETF Sinyal Terminali</title>
   <style>
-    body { background: #0b0f19; color: #e2e8f0; font-family: system-ui, -apple-system, sans-serif; }
-    .card { background: #111827; border: 1px solid #1f2937; border-radius: 16px; }
-    .badge-strong_buy { background: #064e3b; color: #34d399; border: 1px solid #059669; }
-    .badge-buy { background: #065f46; color: #6ee7b7; border: 1px solid #10b981; }
-    .badge-neutral { background: #422006; color: #fbbf24; border: 1px solid #d97706; }
-    .badge-sell { background: #7c2d12; color: #fb923c; border: 1px solid #ea580c; }
-    .badge-strong_sell { background: #7f1d1d; color: #f87171; border: 1px solid #dc2626; }
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .refresh-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .refresh-btn:hover { border-color: var(--blue); }
+
+    /* Sekmeler */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      background: var(--blue-bg);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    .tab-sub {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 400;
+      margin-top: 2px;
+      opacity: 0.85;
+    }
+
+    /* Filtreler */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .filter-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: #1f2937;
+      color: #fff;
+      border-color: #4b5563;
+    }
+
+    /* Kart Izgarası */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .symbol {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .price { font-size: 1.05rem; font-weight: 600; }
+    .chg { font-size: 0.82rem; font-weight: 600; }
+    .up { color: var(--green); }
+    .down { color: var(--red); }
+
+    .badge {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue); }
+
+    /* Metrik Kutuları */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #0d1424;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+    }
+
+    .metric-label { color: var(--muted); display: block; font-size: 0.7rem; }
+    .metric-val { font-weight: 600; font-size: 0.85rem; }
+
+    /* Stop / Hedef veya Skor Çubuğu */
+    .levels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .score-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .score-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+    }
+
+    .score-bar {
+      width: 100%;
+      height: 8px;
+      background: #1f2937;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .score-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* Nedenler */
+    .reasons {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.82rem;
+      color: #d1d5db;
+    }
+
+    .reasons li::before {
+      content: "• ";
+      color: var(--blue);
+      font-weight: bold;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px dashed var(--card-border);
+    }
   </style>
 </head>
-<body class="min-h-screen pb-14">
-  <header class="sticky top-0 z-20 bg-[#0b0f19]/90 backdrop-blur border-b border-slate-800 px-4 py-3">
-    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+<body>
+  <div class="container">
+    <header>
       <div>
-        <h1 class="text-lg font-bold text-white flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          ABD ETF Sinyal Terminali
-        </h1>
-        <p id="updatedAt" class="text-xs text-slate-400">Canlı veri yükleniyor...</p>
+        <h1>ABD ETF Sinyal Terminali</h1>
       </div>
-      <div class="flex items-center gap-2">
-        <div class="bg-slate-900 p-1 rounded-xl border border-slate-800 flex text-xs font-medium">
-          <button id="tabTerminal" onclick="switchTab('terminal')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white">Sinyaller</button>
-          <button id="tabPortfolio" onclick="switchTab('portfolio')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">Portföyüm</button>
-        </div>
-        <button onclick="loadData()" class="px-3 py-2 text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl border border-slate-700">
-          Yenile
-        </button>
+      <div class="meta">
+        <span id="updatedAt">Veri yükleniyor...</span>
+        <button class="refresh-btn" onclick="veriyiYukle()">Yenile</button>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <!-- SEKME 1: SİNYAL TERMİNALİ -->
-  <main id="viewTerminal" class="max-w-6xl mx-auto px-4 mt-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
-    <section class="lg:col-span-5 space-y-2.5">
-      <div class="flex items-center justify-between px-1">
-        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">14 Likit ABD ETF'si</h2>
-        <span class="text-xs text-slate-500">%50 Kısa + %50 Uzun</span>
-      </div>
-      <div id="etfList" class="space-y-2"></div>
-    </section>
-    <section id="detailPanel" class="lg:col-span-7 space-y-4">
-      <div class="card p-5 text-center text-slate-400">Veri bekleniyor...</div>
-    </section>
-  </main>
-
-  <!-- SEKME 2: KİŞİSEL PORTFÖYÜM -->
-  <main id="viewPortfolio" class="hidden max-w-4xl mx-auto px-4 mt-5 space-y-5">
-    <div id="portfolioSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
-
-    <div class="card p-5 space-y-3">
-      <h2 class="text-sm font-bold text-white">Pozisyon Ekle / Güncelle <span class="text-xs font-normal text-slate-400">(Sadece bu cihazda saklanır)</span></h2>
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-        <select id="pTicker" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></select>
-        <input id="pQty" type="number" step="any" placeholder="Adet (örn: 10)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-        <input id="pCost" type="number" step="any" placeholder="Ort. Maliyet ($)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
-        <button onclick="savePosition()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl px-4 py-2 text-sm">Kaydet</button>
-      </div>
+    <div class="tabs">
+      <button id="tabShort" class="tab-btn active" onclick="sekmeDegistir('short')">
+        ⚡ Kısa Vade (Al-Sat)
+        <span class="tab-sub">Günlük & Haftalık Swing Fırsatları</span>
+      </button>
+      <button id="tabLong" class="tab-btn" onclick="sekmeDegistir('long')">
+        ❄️ Uzun Vade (Kartopu)
+        <span class="tab-sub">İndirimli Biriktirme & DCA Fırsatları</span>
+      </button>
     </div>
 
-    <div class="card p-5 space-y-3">
-      <h2 class="text-sm font-bold text-white">Mevcut Pozisyonlarım</h2>
-      <div id="portfolioList" class="space-y-2.5"></div>
-    </div>
-  </main>
+    <div id="filters" class="filters"></div>
+    <div id="content" class="grid"></div>
+  </div>
 
   <script>
-    let allEtfs = [];
-    let selectedTicker = null;
-    let chartMode = 'daily';
-    let priceChart = null;
-    let portfolio = JSON.parse(localStorage.getItem('my_etf_portfolio') || '{}');
+    let veri = null;
+    let aktifSekme = "short";
+    let aktifFiltre = "ALL";
 
-    function switchTab(tab) {
-      const isTerm = tab === 'terminal';
-      document.getElementById('viewTerminal').classList.toggle('hidden', !isTerm);
-      document.getElementById('viewPortfolio').classList.toggle('hidden', isTerm);
-      document.getElementById('tabTerminal').className = isTerm ? 'px-3 py-1.5 rounded-lg bg-emerald-600 text-white' : 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white';
-      document.getElementById('tabPortfolio').className = !isTerm ? 'px-3 py-1.5 rounded-lg bg-emerald-600 text-white' : 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white';
-      if (!isTerm) renderPortfolio();
-    }
-
-    async function loadData() {
+    async function veriyiYukle() {
+      const content = document.getElementById("content");
       try {
-        const res = await fetch('./data.json?t=' + Date.now());
-        if (!res.ok) throw new Error('data.json bulunamadı');
-        const data = await res.json();
-        allEtfs = data.etfs || [];
-        document.getElementById('updatedAt').textContent = 'Son Güncelleme: ' + data.updated_at;
-        if (!selectedTicker && allEtfs.length) selectedTicker = allEtfs[0].ticker;
-        populateTickerSelect();
-        renderList();
-        renderDetail();
-        renderPortfolio();
-      } catch (e) {
-        document.getElementById('detailPanel').innerHTML = `<div class="card p-6 text-center text-amber-400">Canlı veri yüklenemedi.</div>`;
+        const res = await fetch("./signals.json?t=" + Date.now());
+        if (!res.ok) throw new Error("signals.json henüz oluşturulmamış.");
+        veri = await res.json();
+        document.getElementById("updatedAt").textContent = "Son güncelleme: " + veri.updated_at;
+        ekraniCiz();
+      } catch (err) {
+        document.getElementById("updatedAt").textContent = "Bağlantı bekleniyor";
+        content.innerHTML = `
+          <div class="empty" style="grid-column: 1 / -1;">
+            <strong>signals.json bulunamadı.</strong><br/><br/>
+            GitHub Actions sekmesinden botu bir kez manuel çalıştırdığında (Run workflow) veriler otomatik olarak burada görünecektir.
+          </div>
+        `;
       }
     }
 
-    function populateTickerSelect() {
-      const sel = document.getElementById('pTicker');
-      sel.innerHTML = allEtfs.map(e => `<option value="${e.ticker}">${e.ticker} — ${e.name} ($${e.price.toFixed(2)})</option>`).join('');
+    function sekmeDegistir(sekme) {
+      aktifSekme = sekme;
+      aktifFiltre = "ALL";
+      document.getElementById("tabShort").classList.toggle("active", sekme === "short");
+      document.getElementById("tabLong").classList.toggle("active", sekme === "long");
+      ekraniCiz();
     }
 
-    function savePosition() {
-      const ticker = document.getElementById('pTicker').value;
-      const qty = parseFloat(document.getElementById('pQty').value);
-      const cost = parseFloat(document.getElementById('pCost').value);
-      if (!ticker || isNaN(qty) || qty <= 0 || isNaN(cost) || cost <= 0) return;
-      portfolio[ticker] = { qty, cost };
-      localStorage.setItem('my_etf_portfolio', JSON.stringify(portfolio));
-      document.getElementById('pQty').value = '';
-      document.getElementById('pCost').value = '';
-      renderPortfolio();
+    function filtreSec(filtre) {
+      aktifFiltre = filtre;
+      ekraniCiz();
     }
 
-    function deletePosition(ticker) {
-      delete portfolio[ticker];
-      localStorage.setItem('my_etf_portfolio', JSON.stringify(portfolio));
-      renderPortfolio();
+    function filtreleriCiz() {
+      const fDiv = document.getElementById("filters");
+      const secenekler = aktifSekme === "short"
+        ? [
+            { id: "ALL", label: "Tümü" },
+            { id: "AL", label: "🟢 Sadece AL" },
+            { id: "SAT", label: "🔴 Sadece SAT" },
+            { id: "BEKLE", label: "🟡 Bekle" }
+          ]
+        : [
+            { id: "ALL", label: "Tümü" },
+            { id: "GÜÇLÜ FIRSAT", label: "🔥 Güçlü Fırsat" },
+            { id: "KADEMELİ AL (DCA)", label: "❄️ Kademeli Al" },
+            { id: "PAHALI / BEKLE", label: "⏳ Pahalı / Bekle" }
+          ];
+
+      fDiv.innerHTML = secenekler.map(s => `
+        <button class="filter-btn ${aktifFiltre === s.id ? "active" : ""}" onclick="filtreSec('${s.id}')">
+          ${s.label}
+        </button>
+      `).join("");
     }
 
-    function renderPortfolio() {
-      const entries = Object.entries(portfolio);
-      let totalVal = 0, totalCost = 0;
+    function ekraniCiz() {
+      if (!veri) return;
+      filtreleriCiz();
+      const content = document.getElementById("content");
 
-      const rowsHtml = entries.map(([ticker, pos]) => {
-        const etf = allEtfs.find(x => x.ticker === ticker);
-        const livePrice = etf ? etf.price : pos.cost;
-        const val = pos.qty * livePrice;
-        const cost = pos.qty * pos.cost;
-        const pnl = val - cost;
-        const pnlPct = cost > 0 ? (pnl / cost) * 100 : 0;
-        totalVal += val;
-        totalCost += cost;
-        const pnlColor = pnl >= 0 ? 'text-emerald-400' : 'text-rose-400';
+      if (aktifSekme === "short") {
+        let liste = veri.short_term || [];
+        if (aktifFiltre !== "ALL") liste = liste.filter(x => x.signal === aktifFiltre);
 
-        return `
-          <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="font-bold text-white">${ticker}</span>
-                ${etf ? `<span class="text-[11px] px-2 py-0.5 rounded-full badge-${etf.signal_code}">${etf.signal_label}</span>` : ''}
-              </div>
-              <div class="text-xs text-slate-400 mt-1">${pos.qty} adet · Maliyet: $${pos.cost.toFixed(2)} · Canlı: $${livePrice.toFixed(2)}</div>
-            </div>
-            <div class="flex items-center gap-4">
-              <div class="text-right">
-                <div class="font-bold text-white">$${val.toFixed(2)}</div>
-                <div class="text-xs font-medium ${pnlColor}">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%)</div>
-              </div>
-              <button onclick="deletePosition('${ticker}')" class="text-xs text-slate-500 hover:text-rose-400 px-2 py-1">Sil</button>
-            </div>
-          </div>`;
-      }).join('');
-
-      const netPnl = totalVal - totalCost;
-      const netPct = totalCost > 0 ? (netPnl / totalCost) * 100 : 0;
-      const netColor = netPnl >= 0 ? 'text-emerald-400' : 'text-rose-400';
-
-      document.getElementById('portfolioSummary').innerHTML = `
-        <div class="card p-4"><div class="text-xs text-slate-400">Toplam Değer</div><div class="text-xl font-bold text-white mt-1">$${totalVal.toFixed(2)}</div></div>
-        <div class="card p-4"><div class="text-xs text-slate-400">Toplam Maliyet</div><div class="text-xl font-bold text-slate-200 mt-1">$${totalCost.toFixed(2)}</div></div>
-        <div class="card p-4"><div class="text-xs text-slate-400">Net Kâr / Zarar</div><div class="text-xl font-bold ${netColor} mt-1">${netPnl >= 0 ? '+' : ''}$${netPnl.toFixed(2)}</div></div>
-        <div class="card p-4"><div class="text-xs text-slate-400">Getiri Oranı</div><div class="text-xl font-bold ${netColor} mt-1">${netPct >= 0 ? '+' : ''}${netPct.toFixed(2)}%</div></div>`;
-
-      document.getElementById('portfolioList').innerHTML = entries.length
-        ? rowsHtml
-        : `<p class="text-sm text-slate-400 text-center py-4">Henüz pozisyon eklemedin. Yukarıdan ETF seçip adet ve maliyetini girebilirsin.</p>`;
-    }
-
-    function renderList() {
-      document.getElementById('etfList').innerHTML = allEtfs.map(e => {
-        const active = e.ticker === selectedTicker ? 'ring-2 ring-emerald-500 bg-slate-800/80' : 'hover:bg-slate-800/50';
-        const chgColor = e.change_pct >= 0 ? 'text-emerald-400' : 'text-rose-400';
-        return `
-          <button onclick="selectEtf('${e.ticker}')" class="w-full text-left card p-3.5 transition flex items-center justify-between ${active}">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="font-bold text-white">${e.ticker}</span>
-                <span class="text-[11px] px-2 py-0.5 rounded-full badge-${e.signal_code}">${e.signal_label}</span>
-              </div>
-              <div class="text-xs text-slate-400 mt-0.5">${e.name} · ${e.category}</div>
-            </div>
-            <div class="text-right">
-              <div class="font-semibold text-white">$${e.price.toFixed(2)}</div>
-              <div class="text-xs ${chgColor}">${e.change_pct >= 0 ? '+' : ''}${e.change_pct.toFixed(2)}% · Skor: <b class="text-slate-200">${e.overall}</b></div>
-            </div>
-          </button>`;
-      }).join('');
-    }
-
-    function selectEtf(ticker) { selectedTicker = ticker; renderList(); renderDetail(); }
-    function setChartMode(mode) { chartMode = mode; renderDetail(); }
-
-    function renderDetail() {
-      const e = allEtfs.find(x => x.ticker === selectedTicker);
-      if (!e) return;
-      const chgColor = e.change_pct >= 0 ? 'text-emerald-400' : 'text-rose-400';
-      const mtfColor = e.mtf_type === 'bull' ? 'text-emerald-400' : e.mtf_type === 'bear' ? 'text-rose-400' : 'text-amber-400';
-
-      document.getElementById('detailPanel').innerHTML = `
-        <div class="card p-5 space-y-4">
-          <div class="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <div class="flex items-center gap-2.5">
-                <h2 class="text-2xl font-bold text-white">${e.ticker}</h2>
-                <span class="text-xs font-semibold px-2.5 py-1 rounded-full badge-${e.signal_code}">${e.signal_label}</span>
-              </div>
-              <p class="text-sm text-slate-400">${e.name} · ${e.category}</p>
-            </div>
-            <div class="text-right">
-              <div class="text-2xl font-bold text-white">$${e.price.toFixed(2)}</div>
-              <div class="text-sm font-medium ${chgColor}">${e.change_pct >= 0 ? '+' : ''}${e.change_pct.toFixed(2)}%</div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2.5">
-            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 text-center">
-              <div class="text-[11px] text-slate-400">Genel Skor</div>
-              <div class="text-xl font-bold text-white mt-0.5">${e.overall}/100</div>
-            </div>
-            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 text-center">
-              <div class="text-[11px] text-slate-400">Kısa Vade (1G)</div>
-              <div class="text-xl font-bold text-sky-400 mt-0.5">${e.short_score}</div>
-            </div>
-            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 text-center">
-              <div class="text-[11px] text-slate-400">Uzun Vade (1H)</div>
-              <div class="text-xl font-bold text-violet-400 mt-0.5">${e.long_score}</div>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between bg-slate-900/60 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs">
-            <span class="text-slate-400">MTF Uyumu: <b class="${mtfColor}">${e.mtf_status}</b></span>
-            <span class="text-slate-400">RSI (1G/1H): <b class="text-white">${e.rsi_d.toFixed(0)} / ${e.rsi_w.toFixed(0)}</b></span>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold text-slate-400">Fiyat & EMA Grafiği</span>
-              <div class="flex gap-1">
-                <button onclick="setChartMode('daily')" class="px-2.5 py-1 text-xs rounded-lg ${chartMode==='daily' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400'}">Günlük (90G)</button>
-                <button onclick="setChartMode('weekly')" class="px-2.5 py-1 text-xs rounded-lg ${chartMode==='weekly' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400'}">Haftalık (52H)</button>
-              </div>
-            </div>
-            <div class="h-56 w-full"><canvas id="chartCanvas"></canvas></div>
-          </div>
-        </div>
-
-        <div class="card p-5 space-y-3">
-          <h3 class="text-sm font-bold text-white">Sinyal Açıklama Merkezi</h3>
-          <ul class="space-y-2 text-sm text-slate-300">
-            ${e.reasons.map(r => `<li class="flex gap-2"><span class="text-emerald-400">•</span><span>${r}</span></li>`).join('')}
-          </ul>
-          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-xs">
-            <div><span class="text-slate-400 block">Destek (20G)</span><b class="text-emerald-400">$${e.support.toFixed(2)}</b></div>
-            <div><span class="text-slate-400 block">Direnç (20G)</span><b class="text-rose-400">$${e.resistance.toFixed(2)}</b></div>
-            <div><span class="text-slate-400 block">1.5x ATR Stop</span><b class="text-amber-400">$${e.stop_loss.toFixed(2)}</b></div>
-          </div>
-        </div>`;
-
-      drawChart(e);
-    }
-
-    function drawChart(e) {
-      const ctx = document.getElementById('chartCanvas').getContext('2d');
-      if (priceChart) priceChart.destroy();
-      const src = chartMode === 'daily' ? e.chart_daily : e.chart_weekly;
-      const datasets = [
-        { label: 'Fiyat', data: src.close, borderColor: '#34d399', borderWidth: 2, pointRadius: 0, tension: 0.2 },
-        { label: 'EMA 20', data: src.ema20, borderColor: '#38bdf8', borderWidth: 1.5, borderDash: [4,4], pointRadius: 0 }
-      ];
-      if (chartMode === 'daily') {
-        datasets.push({ label: 'EMA 50', data: src.ema50, borderColor: '#f59e0b', borderWidth: 1.5, pointRadius: 0 });
-      }
-      priceChart = new Chart(ctx, {
-        type: 'line',
-        data: { labels: src.dates, datasets },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: '#94a3b8', boxWidth: 10, font: { size: 11 } } } },
-          scales: {
-            x: { ticks: { color: '#64748b', maxTicksLimit: 6 }, grid: { display: false } },
-            y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' } }
-          }
+        if (!liste.length) {
+          content.innerHTML = `<div class="empty" style="grid-column: 1 / -1;">Bu filtrede şu an ETF bulunmuyor.</div>`;
+          return;
         }
-      });
+
+        content.innerHTML = liste.map(item => {
+          const badgeClass = item.signal === "AL" ? "badge-green" : item.signal === "SAT" ? "badge-red" : "badge-amber";
+          const chgClass = item.change_pct >= 0 ? "up" : "down";
+          const chgSign = item.change_pct >= 0 ? "+" : "";
+
+          return `
+            <div class="card">
+              <div class="card-top">
+                <div>
+                  <div class="symbol">${item.symbol}</div>
+                  <div class="price-row">
+                    <span class="price">$${item.price}</span>
+                    <span class="chg ${chgClass}">${chgSign}${item.change_pct}%</span>
+                  </div>
+                </div>
+                <span class="badge ${badgeClass}">${item.signal}</span>
+              </div>
+
+              <div class="metrics">
+                <div>
+                  <span class="metric-label">RSI (Günlük)</span>
+                  <span class="metric-val">${item.rsi_daily}</span>
+                </div>
+                <div>
+                  <span class="metric-label">RSI (Haftalık)</span>
+                  <span class="metric-val">${item.rsi_weekly}</span>
+                </div>
+                <div>
+                  <span class="metric-label">Hacim</span>
+                  <span class="metric-val">${item.volume_ratio}x</span>
+                </div>
+              </div>
+
+              <div class="levels">
+                <span>🛑 Stop: <strong>$${item.stop_loss}</strong></span>
+                <span>🎯 Hedef: <strong>$${item.take_profit}</strong></span>
+              </div>
+
+              <ul class="reasons">
+                ${item.reasons.map(r => `<li>${r}</li>`).join("")}
+              </ul>
+            </div>
+          `;
+        }).join("");
+
+      } else {
+        let liste = veri.long_term || [];
+        if (aktifFiltre !== "ALL") liste = liste.filter(x => x.action === aktifFiltre);
+
+        if (!liste.length) {
+          content.innerHTML = `<div class="empty" style="grid-column: 1 / -1;">Bu filtrede şu an ETF bulunmuyor.</div>`;
+          return;
+        }
+
+        content.innerHTML = liste.map(item => {
+          const badgeClass = item.action === "GÜÇLÜ FIRSAT" ? "badge-green" : item.action === "KADEMELİ AL (DCA)" ? "badge-blue" : "badge-amber";
+          const barColor = item.opportunity_score >= 8 ? "var(--green)" : item.opportunity_score >= 5 ? "var(--blue)" : "var(--amber)";
+          const chgClass = item.change_pct >= 0 ? "up" : "down";
+          const chgSign = item.change_pct >= 0 ? "+" : "";
+
+          return `
+            <div class="card">
+              <div class="card-top">
+                <div>
+                  <div class="symbol">${item.symbol}</div>
+                  <div class="price-row">
+                    <span class="price">$${item.price}</span>
+                    <span class="chg ${chgClass}">${chgSign}${item.change_pct}%</span>
+                  </div>
+                </div>
+                <span class="badge ${badgeClass}">${item.action}</span>
+              </div>
+
+              <div class="score-wrap">
+                <div class="score-header">
+                  <span>Kartopu Fırsat Skoru</span>
+                  <strong>${item.opportunity_score} / 10</strong>
+                </div>
+                <div class="score-bar">
+                  <div class="score-fill" style="width: ${item.opportunity_score * 10}%; background: ${barColor};"></div>
+                </div>
+              </div>
+
+              <div class="metrics">
+                <div>
+                  <span class="metric-label">52H Zirveden</span>
+                  <span class="metric-val">${item.drawdown_52w_pct}%</span>
+                </div>
+                <div>
+                  <span class="metric-label">EMA200 Fark</span>
+                  <span class="metric-val">${item.ema200_diff_pct > 0 ? "+" : ""}${item.ema200_diff_pct}%</span>
+                </div>
+                <div>
+                  <span class="metric-label">Haftalık RSI</span>
+                  <span class="metric-val">${item.rsi_weekly}</span>
+                </div>
+              </div>
+
+              <ul class="reasons">
+                ${item.reasons.map(r => `<li>${r}</li>`).join("")}
+              </ul>
+            </div>
+          `;
+        }).join("");
+      }
     }
 
-    loadData();
+    veriyiYukle();
   </script>
 </body>
 </html>
