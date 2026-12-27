@@ -1,0 +1,333 @@
+{
+  "updated_at": "2026-12-27 20:08 UTC",
+  "short_term": [
+    {
+      "symbol": "SPY",
+      "price": 740.23,
+      "change_pct": 0.79,
+      "signal": "BEKLE",
+      "score": 0,
+      "rsi_daily": 57.5,
+      "rsi_weekly": 51.3,
+      "volume_ratio": 0.54,
+      "stop_loss": 722.75,
+      "take_profit": 769.36,
+      "reasons": [
+        "Kısa vadeli trend zayıf (EMA20 < EMA50)",
+        "MACD pozitif bölgede"
+      ]
+    },
+    {
+      "symbol": "QQQ",
+      "price": 680.84,
+      "change_pct": 0.53,
+      "signal": "BEKLE",
+      "score": 0,
+      "rsi_daily": 56.9,
+      "rsi_weekly": 50.0,
+      "volume_ratio": 0.42,
+      "stop_loss": 658.83,
+      "take_profit": 717.52,
+      "reasons": [
+        "Kısa vadeli trend zayıf (EMA20 < EMA50)",
+        "MACD pozitif bölgede"
+      ]
+    },
+    {
+      "symbol": "IWM",
+      "price": 268.07,
+      "change_pct": 0.49,
+      "signal": "BEKLE",
+      "score": 0,
+      "rsi_daily": 50.2,
+      "rsi_weekly": 45.6,
+      "volume_ratio": 0.37,
+      "stop_loss": 261.59,
+      "take_profit": 278.88,
+      "reasons": [
+        "Kısa vadeli trend zayıf (EMA20 < EMA50)",
+        "MACD pozitif bölgede"
+      ]
+    },
+    {
+      "symbol": "DIA",
+      "price": 504.53,
+      "change_pct": 0.87,
+      "signal": "BEKLE",
+      "score": 0,
+      "rsi_daily": 54.3,
+      "rsi_weekly": 49.1,
+      "volume_ratio": 0.51,
+      "stop_loss": 494.19,
+      "take_profit": 521.76,
+      "reasons": [
+        "Kısa vadeli trend zayıf (EMA20 < EMA50)",
+        "MACD pozitif bölgede"
+      ]
+    },
+    {
+      "symbol": "XLK",
+      "price": 167.56,
+      "change_pct": 0.45,
+      "signal": "BEKLE",
+      "score": 0,
+      "rsi_daily": 54.1,
+      "rsi_weekly": 47.4,
+      "volume_ratio": 0.31,
+      "stop_loss": 160.64,
+      "take_profit": 179.09,
+      "reasons": [
+        "Kısa vadeli trend zayıf (EMA20 < EMA50)",
+        "MACD pozitif bölgede"
+      ]
+    },
+    {
+      "symbol": "XLF",
+      "price": 56.1,
+      "change_pct": 1.04,
+      "signal": "BEKLE",
+      "score": 0,
+      "rsi_daily": 55.4,
+      "rsi_weekly": 52.9,
+      "volume_ratio": 0.32,
+      "stop_loss": 54.91,
+      "take_profit": 58.08,
+      "reasons": [
+        "Kısa vadeli trend zayıf (EMA20 < EMA50)",
+        "MACD pozitif bölgede"
+      ]
+    },
+    {
+      "symbol": "XLE",
+      "price": 62.08,
+      "change_pct": 0.88,
+      "signal": "BEKLE",
+      "score": 0,
+      "rsi_daily": 54.9,
+      "rsi_weekly": 52.1,
+      "volume_ratio": 0.35,
+      "stop_loss": 60.23,
+      "take_profit": 65.17,
+      "reasons": [
+        "Kısa vadeli trend zayıf (EMA20 < EMA50)",
+        "MACD pozitif bölgede"
+      ]
+    },
+    {
+      "symbol": "XLV",
+      "price": 181.48,
+      "change_pct": 0.96,
+      "signal": "BEKLE",
+      "score": 2,
+      "rsi_daily": 54.1,
+      "rsi_weekly": 59.4,
+      "volume_ratio": 0.32,
+      "stop_loss": 177.63,
+      "take_profit": 187.9,
+      "reasons": [
+        "Kısa vadeli trend yukarı (EMA20 > EMA50)",
+        "MACD pozitif bölgede"
+      ]
+    },
+    {
+      "symbol": "SMH",
+      "price": 448.65,
+      "change_pct": -0.67,
+      "signal": "BEKLE",
+      "score": 1,
+      "rsi_daily": 48.9,
+      "rsi_weekly": 42.6,
+      "volume_ratio": 0.48,
+      "stop_loss": 419.06,
+      "take_profit": 497.97,
+      "reasons": [
+        "Kısa vadeli trend zayıf (EMA20 < EMA50)",
+        "MACD pozitif bölgede"
+      ]
+    },
+    {
+      "symbol": "GLD",
+      "price": 332.44,
+      "change_pct": 0.34,
+      "signal": "BEKLE",
+      "score": 1,
+      "rsi_daily": 42.5,
+      "rsi_weekly": 36.5,
+      "volume_ratio": 0.35,
+      "stop_loss": 323.21,
+      "take_profit": 347.82,
+      "reasons": [
+        "Kısa vadeli trend zayıf (EMA20 < EMA50)",
+        "MACD pozitif bölgede"
+      ]
+    },
+    {
+      "symbol": "TLT",
+      "price": 79.67,
+      "change_pct": -0.28,
+      "signal": "BEKLE",
+      "score": 0,
+      "rsi_daily": 43.0,
+      "rsi_weekly": 46.2,
+      "volume_ratio": 0.45,
+      "stop_loss": 78.76,
+      "take_profit": 81.19,
+      "reasons": [
+        "Kısa vadeli trend yukarı (EMA20 > EMA50)",
+        "MACD negatif kesmiş"
+      ]
+    },
+    {
+      "symbol": "SOXX",
+      "price": 141.76,
+      "change_pct": -0.96,
+      "signal": "BEKLE",
+      "score": 1,
+      "rsi_daily": 50.3,
+      "rsi_weekly": 44.8,
+      "volume_ratio": 0.3,
+      "stop_loss": 131.63,
+      "take_profit": 158.64,
+      "reasons": [
+        "Kısa vadeli trend zayıf (EMA20 < EMA50)",
+        "MACD pozitif bölgede"
+      ]
+    },
+    {
+      "symbol": "XBI",
+      "price": 157.14,
+      "change_pct": 0.0,
+      "signal": "BEKLE",
+      "score": 0,
+      "rsi_daily": 50.9,
+      "rsi_weekly": 54.3,
+      "volume_ratio": 0.44,
+      "stop_loss": 151.93,
+      "take_profit": 165.83,
+      "reasons": [
+        "Kısa vadeli trend yukarı (EMA20 > EMA50)",
+        "MACD negatif kesmiş"
+      ]
+    }
+  ],
+  "long_term": [
+    {
+      "symbol": "VXUS",
+      "price": 78.5,
+      "change_pct": 0.69,
+      "action": "GÜÇLÜ FIRSAT",
+      "opportunity_score": 9,
+      "drawdown_52w_pct": -9.5,
+      "ema200": 79.87,
+      "ema200_diff_pct": -1.71,
+      "rsi_weekly": 45.7,
+      "reasons": [
+        "Zirveden %9.5 geri çekilmiş",
+        "200 günlük ortalamanın %1.7 altında (ucuz bölge)"
+      ]
+    },
+    {
+      "symbol": "QQQ",
+      "price": 680.84,
+      "change_pct": 0.53,
+      "action": "GÜÇLÜ FIRSAT",
+      "opportunity_score": 8,
+      "drawdown_52w_pct": -10.6,
+      "ema200": 675.36,
+      "ema200_diff_pct": 0.81,
+      "rsi_weekly": 50.0,
+      "reasons": [
+        "Zirveden %10.6 geri çekilmiş",
+        "200 günlük ortalamaya yakın destek bölgesinde"
+      ]
+    },
+    {
+      "symbol": "VOO",
+      "price": 680.68,
+      "change_pct": 0.78,
+      "action": "KADEMELİ AL (DCA)",
+      "opportunity_score": 7,
+      "drawdown_52w_pct": -4.97,
+      "ema200": 668.87,
+      "ema200_diff_pct": 1.77,
+      "rsi_weekly": 51.3,
+      "reasons": [
+        "Zirveden %5.0 aşağıda",
+        "200 günlük ortalamaya yakın destek bölgesinde"
+      ]
+    },
+    {
+      "symbol": "VTI",
+      "price": 364.72,
+      "change_pct": 0.72,
+      "action": "KADEMELİ AL (DCA)",
+      "opportunity_score": 7,
+      "drawdown_52w_pct": -4.76,
+      "ema200": 358.47,
+      "ema200_diff_pct": 1.74,
+      "rsi_weekly": 51.3,
+      "reasons": [
+        "Zirveden %4.8 aşağıda",
+        "200 günlük ortalamaya yakın destek bölgesinde"
+      ]
+    },
+    {
+      "symbol": "SPY",
+      "price": 740.23,
+      "change_pct": 0.79,
+      "action": "KADEMELİ AL (DCA)",
+      "opportunity_score": 7,
+      "drawdown_52w_pct": -4.99,
+      "ema200": 727.6,
+      "ema200_diff_pct": 1.74,
+      "rsi_weekly": 51.3,
+      "reasons": [
+        "Zirveden %5.0 aşağıda",
+        "200 günlük ortalamaya yakın destek bölgesinde"
+      ]
+    },
+    {
+      "symbol": "DIA",
+      "price": 504.53,
+      "change_pct": 0.87,
+      "action": "KADEMELİ AL (DCA)",
+      "opportunity_score": 7,
+      "drawdown_52w_pct": -7.09,
+      "ema200": 502.44,
+      "ema200_diff_pct": 0.42,
+      "rsi_weekly": 49.1,
+      "reasons": [
+        "Zirveden %7.1 aşağıda",
+        "200 günlük ortalamaya yakın destek bölgesinde"
+      ]
+    },
+    {
+      "symbol": "SCHD",
+      "price": 34.82,
+      "change_pct": 0.9,
+      "action": "PAHALI / BEKLE",
+      "opportunity_score": 4,
+      "drawdown_52w_pct": -3.53,
+      "ema200": 32.65,
+      "ema200_diff_pct": 6.66,
+      "rsi_weekly": 56.8,
+      "reasons": [
+        "52 haftalık zirvesine çok yakın"
+      ]
+    },
+    {
+      "symbol": "VIG",
+      "price": 245.15,
+      "change_pct": 0.85,
+      "action": "PAHALI / BEKLE",
+      "opportunity_score": 4,
+      "drawdown_52w_pct": -2.96,
+      "ema200": 234.42,
+      "ema200_diff_pct": 4.58,
+      "rsi_weekly": 56.4,
+      "reasons": [
+        "52 haftalık zirvesine çok yakın"
+      ]
+    }
+  ]
+}
