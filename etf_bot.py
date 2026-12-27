@@ -1,343 +1,297 @@
-import json
 import os
-from datetime import datetime, timezone
+import json
+import requests
 import numpy as np
 import pandas as pd
-import requests
 import yfinance as yf
+from datetime import datetime, timezone
 
-ETFS = {
-    "SPY": ("S&P 500", "Genel Piyasa"),
-    "QQQ": ("Nasdaq 100", "Teknoloji"),
-    "VOO": ("Vanguard S&P 500", "Genel Piyasa"),
-    "VTI": ("Total US Stock", "Genel Piyasa"),
-    "IWM": ("Russell 2000", "Küçük Ölçek"),
-    "DIA": ("Dow Jones 30", "Sanayi/Devler"),
-    "XLK": ("Technology Select", "Teknoloji"),
-    "XLF": ("Financial Select", "Finans"),
-    "XLE": ("Energy Select", "Enerji"),
-    "XLV": ("Health Care Select", "Sağlık"),
-    "SMH": ("Semiconductor", "Yarı İletken"),
-    "GLD": ("SPDR Gold Shares", "Altın"),
-    "TLT": ("20+ Year Treasury", "Tahvil"),
-    "SCHD": ("US Dividend Equity", "Temettü"),
-}
+# ==========================================
+# 1. ETF LİSTELERİ (İstediğin gibi ekle/çıkar)
+# ==========================================
+KISA_VADE_ETFLER = [
+    "SPY", "QQQ", "IWM", "DIA", "XLK", "XLF", "XLE",
+    "XLV", "SMH", "GLD", "TLT", "SOXX", "XBI"
+]
 
-TELEGRAM_TOKEN = (os.environ.get("TELEGRAM_TOKEN") or "").strip()
-TELEGRAM_CHAT_ID = (os.environ.get("TELEGRAM_CHAT_ID") or "").strip()
-BUY_THRESHOLD = 65
-SELL_THRESHOLD = 38
-STATE_FILE = "signal_state.json"
+UZUN_VADE_ETFLER = [
+    "VOO", "VTI", "SCHD", "QQQ", "SPY", "DIA", "VIG", "VXUS"
+]
+
+TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 
 
-def load_state():
-    if os.path.exists(STATE_FILE):
-        try:
-            with open(STATE_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            pass
-    return {"signals": {}, "last_summary_date": ""}
-
-
-def save_state(state):
-    with open(STATE_FILE, "w", encoding="utf-8") as f:
-        json.dump(state, f, ensure_ascii=False, indent=2)
-
-
-def safe_float(val, default=0.0):
-    try:
-        f = float(val)
-        return default if (np.isnan(f) or np.isinf(f)) else round(f, 2)
-    except Exception:
-        return default
-
-
-def calc_ema(series: pd.Series, span: int) -> pd.Series:
-    return series.ewm(span=span, adjust=False).mean()
-
-
-def calc_rsi(series: pd.Series, period: int = 14) -> pd.Series:
+# ==========================================
+# 2. TEKNİK GÖSTERGE FONKSİYONLARI
+# ==========================================
+def hesapla_rsi(series, period=14):
     delta = series.diff()
-    gain = delta.clip(lower=0).ewm(alpha=1 / period, adjust=False).mean()
-    loss = (-delta.clip(upper=0)).ewm(alpha=1 / period, adjust=False).mean()
-    rs = gain / loss.replace(0, np.nan)
+    gain = delta.clip(lower=0)
+    loss = -delta.clip(upper=0)
+    avg_gain = gain.ewm(alpha=1 / period, adjust=False).mean()
+    avg_loss = loss.ewm(alpha=1 / period, adjust=False).mean()
+    rs = avg_gain / avg_loss.replace(0, np.nan)
     return 100 - (100 / (1 + rs))
 
 
-def calc_macd(series: pd.Series):
-    ema12 = calc_ema(series, 12)
-    ema26 = calc_ema(series, 26)
-    macd = ema12 - ema26
-    signal = calc_ema(macd, 9)
-    return macd, signal
-
-
-def calc_atr(df: pd.DataFrame, period: int = 14) -> pd.Series:
+def hesapla_atr(df, period=14):
     high_low = df["High"] - df["Low"]
     high_close = (df["High"] - df["Close"].shift()).abs()
     low_close = (df["Low"] - df["Close"].shift()).abs()
     tr = pd.concat([high_low, high_close, low_close], axis=1).max(axis=1)
-    return tr.ewm(alpha=1 / period, adjust=False).mean()
+    return tr.rolling(period).mean()
 
 
-def analyze_etf(ticker: str, name: str, category: str):
-    daily = yf.download(ticker, period="2y", interval="1d", progress=False, auto_adjust=True)
-    weekly = yf.download(ticker, period="5y", interval="1wk", progress=False, auto_adjust=True)
+def veri_cek(symbol):
+    ticker = yf.Ticker(symbol)
+    df_d = ticker.history(period="2y", interval="1d")
+    df_w = ticker.history(period="3y", interval="1wk")
+    if df_d.empty or len(df_d) < 200 or df_w.empty or len(df_w) < 30:
+        return None, None
+    return df_d, df_w
 
-    if daily.empty or weekly.empty or len(daily) < 200 or len(weekly) < 50:
-        return None
 
-    if isinstance(daily.columns, pd.MultiIndex):
-        daily.columns = daily.columns.get_level_values(0)
-    if isinstance(weekly.columns, pd.MultiIndex):
-        weekly.columns = weekly.columns.get_level_values(0)
+# ==========================================
+# 3. KISA VADE (AL-SAT / SWING) ANALİZİ
+# ==========================================
+def kisa_vade_analiz(symbol, df_d, df_w):
+    close = df_d["Close"]
+    ema20 = close.ewm(span=20, adjust=False).mean()
+    ema50 = close.ewm(span=50, adjust=False).mean()
+    rsi_d = hesapla_rsi(close, 14)
+    rsi_w = hesapla_rsi(df_w["Close"], 14)
 
-    close_d = daily["Close"]
-    vol_d = daily["Volume"]
-    close_w = weekly["Close"]
+    ema12 = close.ewm(span=12, adjust=False).mean()
+    ema26 = close.ewm(span=26, adjust=False).mean()
+    macd = ema12 - ema26
+    macd_sig = macd.ewm(span=9, adjust=False).mean()
 
-    price = safe_float(close_d.iloc[-1])
-    prev_price = safe_float(close_d.iloc[-2], price)
-    change_pct = safe_float(((price - prev_price) / prev_price) * 100 if prev_price else 0)
+    sma20 = close.rolling(20).mean()
+    std20 = close.rolling(20).std()
+    bb_alt = sma20 - 2 * std20
+    bb_ust = sma20 + 2 * std20
 
-    ema20_d_s = calc_ema(close_d, 20)
-    ema50_d_s = calc_ema(close_d, 50)
-    ema200_d_s = calc_ema(close_d, 200)
+    atr = hesapla_atr(df_d, 14).iloc[-1]
+    hacim_ort = df_d["Volume"].rolling(20).mean().iloc[-1]
+    hacim_orani = (df_d["Volume"].iloc[-1] / hacim_ort) if hacim_ort > 0 else 1.0
 
-    ema20_d = safe_float(ema20_d_s.iloc[-1])
-    ema50_d = safe_float(ema50_d_s.iloc[-1])
-    ema200_d = safe_float(ema200_d_s.iloc[-1])
-    rsi_d = safe_float(calc_rsi(close_d, 14).iloc[-1], 50)
-    macd_d, sig_d = calc_macd(close_d)
-    macd_val, sig_val = safe_float(macd_d.iloc[-1]), safe_float(sig_d.iloc[-1])
-    atr_d = safe_float(calc_atr(daily, 14).iloc[-1], price * 0.02)
+    fiyat = float(close.iloc[-1])
+    gunluk_degisim = float(((close.iloc[-1] - close.iloc[-2]) / close.iloc[-2]) * 100)
+    son_rsi_d = float(rsi_d.iloc[-1])
+    son_rsi_w = float(rsi_w.iloc[-1])
 
-    bb_mid = close_d.rolling(20).mean().iloc[-1]
-    bb_std = close_d.rolling(20).std().iloc[-1]
-    bb_upper = safe_float(bb_mid + 2 * bb_std)
-    bb_lower = safe_float(bb_mid - 2 * bb_std)
+    puan = 0
+    nedenler = []
 
-    vol_avg20 = safe_float(vol_d.rolling(20).mean().iloc[-1], 1)
-    vol_ratio = safe_float(float(vol_d.iloc[-1]) / vol_avg20 if vol_avg20 > 0 else 1.0, 1.0)
-
-    ema20_w = safe_float(calc_ema(close_w, 20).iloc[-1])
-    ema50_w = safe_float(calc_ema(close_w, 50).iloc[-1])
-    rsi_w = safe_float(calc_rsi(close_w, 14).iloc[-1], 50)
-
-    # KISA VADE SKORU
-    short_score = 50
-    reasons = []
-
-    if price > ema20_d:
-        short_score += 12
-        reasons.append("Günlük fiyat EMA 20 üzerinde (kısa vadeli momentum pozitif).")
+    # Trend (EMA 20 / 50)
+    if ema20.iloc[-1] > ema50.iloc[-1]:
+        puan += 1
+        nedenler.append("Kısa vadeli trend yukarı (EMA20 > EMA50)")
     else:
-        short_score -= 12
-        reasons.append("Günlük fiyat EMA 20 altında (kısa vadeli baskı var).")
+        puan -= 1
+        nedenler.append("Kısa vadeli trend zayıf (EMA20 < EMA50)")
 
-    if 45 <= rsi_d <= 68:
-        short_score += 10
-        reasons.append(f"Günlük RSI ({rsi_d:.1f}) sağlıklı yükseliş bölgesinde.")
-    elif rsi_d < 35:
-        short_score += 8
-        reasons.append(f"Günlük RSI ({rsi_d:.1f}) aşırı satım bölgesinde (tepki potansiyeli).")
-    elif rsi_d > 72:
-        short_score -= 12
-        reasons.append(f"Günlük RSI ({rsi_d:.1f}) aşırı alımda (kâr realizasyonu riski).")
+    # RSI (Günlük + Haftalık)
+    if son_rsi_d < 35:
+        puan += 2
+        nedenler.append(f"Günlük RSI aşırı satımda ({son_rsi_d:.1f})")
+    elif son_rsi_d > 70:
+        puan -= 2
+        nedenler.append(f"Günlük RSI aşırı alımda ({son_rsi_d:.1f})")
 
-    if macd_val > sig_val:
-        short_score += 10
-        reasons.append("MACD sinyal çizgisinin üzerinde (pozitif ivme).")
+    if son_rsi_w < 45:
+        puan += 1
+    elif son_rsi_w > 72:
+        puan -= 1
+        nedenler.append(f"Haftalık RSI şişmiş ({son_rsi_w:.1f})")
+
+    # MACD
+    if macd.iloc[-1] > macd_sig.iloc[-1]:
+        puan += 1
+        nedenler.append("MACD pozitif bölgede")
     else:
-        short_score -= 10
-        reasons.append("MACD sinyal çizgisinin altında (zayıflayan momentum).")
+        puan -= 1
+        nedenler.append("MACD negatif kesmiş")
 
-    if vol_ratio >= 1.25 and change_pct > 0:
-        short_score += 8
-        reasons.append(f"Hacim 20G ortalamanın {vol_ratio:.1f}x katı ile yükselişi destekliyor.")
-    elif vol_ratio >= 1.25 and change_pct < 0:
-        short_score -= 8
-        reasons.append(f"Hacimli satış baskısı ({vol_ratio:.1f}x ortalama hacim).")
+    # Bollinger
+    if fiyat <= bb_alt.iloc[-1]:
+        puan += 1
+        nedenler.append("Bollinger alt bandına temas etti")
+    elif fiyat >= bb_ust.iloc[-1]:
+        puan -= 1
+        nedenler.append("Bollinger üst bandında dirençte")
 
-    if price <= bb_lower * 1.01:
-        short_score += 6
-        reasons.append("Fiyat alt Bollinger bandına yakın (destek tepkisi bölgesi).")
-    elif price >= bb_upper * 0.99:
-        short_score -= 6
-        reasons.append("Fiyat üst Bollinger bandına dayandı (direnç/aşırı uzama).")
+    # Hacim teyidi
+    if hacim_orani >= 1.3:
+        nedenler.append(f"Hacim ortalamanın {hacim_orani:.1f}x üzerinde")
 
-    short_score = max(0, min(100, short_score))
-
-    # UZUN VADE SKORU
-    long_score = 50
-    if price > ema200_d:
-        long_score += 18
-        reasons.append("Fiyat günlük EMA 200 üzerinde (ana trend boğa).")
+    # Sinyal Kararı
+    if puan >= 3:
+        sinyal = "AL"
+    elif puan <= -3:
+        sinyal = "SAT"
     else:
-        long_score -= 18
-        reasons.append("Fiyat günlük EMA 200 altında (ana trend zayıf).")
+        sinyal = "BEKLE"
 
-    long_score += 10 if ema50_d > ema200_d else -10
-
-    if price > ema20_w and price > ema50_w:
-        long_score += 15
-        reasons.append("Haftalık grafikte EMA 20 ve EMA 50 üzerinde güçlü trend.")
-    elif price < ema50_w:
-        long_score -= 15
-        reasons.append("Haftalık grafikte EMA 50 altında (orta-uzun vade zayıflık).")
-
-    if 45 <= rsi_w <= 70:
-        long_score += 7
-    elif rsi_w > 75:
-        long_score -= 7
-
-    long_score = max(0, min(100, long_score))
-    overall = round((short_score * 0.5) + (long_score * 0.5))
-
-    daily_bull = price > ema20_d
-    weekly_bull = price > ema20_w
-    if daily_bull and weekly_bull:
-        mtf_status, mtf_type = "Günlük & Haftalık Uyumlu (Yükseliş)", "bull"
-    elif not daily_bull and not weekly_bull:
-        mtf_status, mtf_type = "Günlük & Haftalık Uyumlu (Düşüş)", "bear"
-    else:
-        mtf_status, mtf_type = "Zaman Dilimi Çelişkisi", "mixed"
-
-    support = safe_float(daily["Low"].tail(20).min())
-    resistance = safe_float(daily["High"].tail(20).max())
-    stop_loss = safe_float(price - (1.5 * atr_d))
-
-    if overall >= 75:
-        signal_label, signal_code, emoji = "GÜÇLÜ AL", "strong_buy", "🟢"
-    elif overall >= 60:
-        signal_label, signal_code, emoji = "AL / POZİTİF", "buy", "🟩"
-    elif overall >= 45:
-        signal_label, signal_code, emoji = "NÖTR / İZLE", "neutral", "🟨"
-    elif overall >= 30:
-        signal_label, signal_code, emoji = "TEMKİNLİ / SAT", "sell", "🟧"
-    else:
-        signal_label, signal_code, emoji = "GÜÇLÜ SAT", "strong_sell", "🔴"
-
-    d_tail = daily.tail(90)
-    w_tail = weekly.tail(52)
+    stop_loss = round(fiyat - (1.5 * float(atr)), 2)
+    kar_al = round(fiyat + (2.5 * float(atr)), 2)
 
     return {
-        "ticker": ticker,
-        "name": name,
-        "category": category,
-        "price": price,
-        "change_pct": change_pct,
-        "short_score": short_score,
-        "long_score": long_score,
-        "overall": overall,
-        "signal_label": signal_label,
-        "signal_code": signal_code,
-        "emoji": emoji,
-        "mtf_status": mtf_status,
-        "mtf_type": mtf_type,
-        "rsi_d": rsi_d,
-        "rsi_w": rsi_w,
-        "ema20_d": ema20_d,
-        "ema50_d": ema50_d,
-        "ema200_d": ema200_d,
-        "vol_ratio": vol_ratio,
-        "support": support,
-        "resistance": resistance,
+        "symbol": symbol,
+        "price": round(fiyat, 2),
+        "change_pct": round(gunluk_degisim, 2),
+        "signal": sinyal,
+        "score": puan,
+        "rsi_daily": round(son_rsi_d, 1),
+        "rsi_weekly": round(son_rsi_w, 1),
+        "volume_ratio": round(float(hacim_orani), 2),
         "stop_loss": stop_loss,
-        "reasons": reasons[:5],
-        "chart_daily": {
-            "dates": [d.strftime("%d %b") for d in d_tail.index],
-            "close": [safe_float(x) for x in d_tail["Close"]],
-            "ema20": [safe_float(x) for x in ema20_d_s.tail(90)],
-            "ema50": [safe_float(x) for x in ema50_d_s.tail(90)],
-        },
-        "chart_weekly": {
-            "dates": [d.strftime("%b %y") for d in w_tail.index],
-            "close": [safe_float(x) for x in w_tail["Close"]],
-            "ema20": [safe_float(x) for x in calc_ema(close_w, 20).tail(52)],
-        },
+        "take_profit": kar_al,
+        "reasons": nedenler
     }
 
 
-def send_telegram(text: str):
+# ==========================================
+# 4. UZUN VADE (KARTOPU / BİRİKTİRME) ANALİZİ
+# ==========================================
+def uzun_vade_analiz(symbol, df_d, df_w):
+    close = df_d["Close"]
+    fiyat = float(close.iloc[-1])
+    gunluk_degisim = float(((close.iloc[-1] - close.iloc[-2]) / close.iloc[-2]) * 100)
+
+    ema200 = float(close.ewm(span=200, adjust=False).mean().iloc[-1])
+    ema200_fark_pct = ((fiyat - ema200) / ema200) * 100
+
+    zirve_52h = float(df_d["High"].tail(252).max())
+    zirveden_dusus_pct = ((fiyat - zirve_52h) / zirve_52h) * 100  # Negatif değer
+
+    rsi_w = float(hesapla_rsi(df_w["Close"], 14).iloc[-1])
+
+    # 1-10 arası Kartopu Fırsat Skoru
+    firsat_skoru = 5
+    nedenler = []
+
+    if zirveden_dusus_pct <= -15:
+        firsat_skoru += 3
+        nedenler.append(f"52 haftalık zirvesinden %{abs(zirveden_dusus_pct):.1f} indirimli")
+    elif zirveden_dusus_pct <= -8:
+        firsat_skoru += 2
+        nedenler.append(f"Zirveden %{abs(zirveden_dusus_pct):.1f} geri çekilmiş")
+    elif zirveden_dusus_pct <= -4:
+        firsat_skoru += 1
+        nedenler.append(f"Zirveden %{abs(zirveden_dusus_pct):.1f} aşağıda")
+    else:
+        firsat_skoru -= 1
+        nedenler.append("52 haftalık zirvesine çok yakın")
+
+    if ema200_fark_pct <= 0:
+        firsat_skoru += 2
+        nedenler.append(f"200 günlük ortalamanın %{abs(ema200_fark_pct):.1f} altında (ucuz bölge)")
+    elif ema200_fark_pct <= 3:
+        firsat_skoru += 1
+        nedenler.append("200 günlük ortalamaya yakın destek bölgesinde")
+    elif ema200_fark_pct >= 12:
+        firsat_skoru -= 1
+        nedenler.append(f"200 günlük ortalamadan %{ema200_fark_pct:.1f} yukarıda (primli)")
+
+    if rsi_w <= 40:
+        firsat_skoru += 2
+        nedenler.append(f"Haftalık RSI düşük ({rsi_w:.1f}), güçlü toplama bölgesi")
+    elif rsi_w >= 70:
+        firsat_skoru -= 2
+        nedenler.append(f"Haftalık RSI yüksek ({rsi_w:.1f}), acele etme")
+
+    firsat_skoru = max(1, min(10, firsat_skoru))
+
+    if firsat_skoru >= 8:
+        aksiyon = "GÜÇLÜ FIRSAT"
+    elif firsat_skoru >= 5:
+        aksiyon = "KADEMELİ AL (DCA)"
+    else:
+        aksiyon = "PAHALI / BEKLE"
+
+    return {
+        "symbol": symbol,
+        "price": round(fiyat, 2),
+        "change_pct": round(gunluk_degisim, 2),
+        "action": aksiyon,
+        "opportunity_score": firsat_skoru,
+        "drawdown_52w_pct": round(zirveden_dusus_pct, 2),
+        "ema200": round(ema200, 2),
+        "ema200_diff_pct": round(ema200_fark_pct, 2),
+        "rsi_weekly": round(rsi_w, 1),
+        "reasons": nedenler
+    }
+
+
+# ==========================================
+# 5. TELEGRAM BİLDİRİMİ
+# ==========================================
+def telegram_gonder(mesaj):
     if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
+        print("Telegram bilgileri eksik, bildirim atlandı.")
         return
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-    resp = requests.post(
-        url,
-        json={"chat_id": TELEGRAM_CHAT_ID, "text": text, "parse_mode": "Markdown"},
-        timeout=15,
-    )
-    resp.raise_for_status()
+    requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": mesaj, "parse_mode": "HTML"})
 
 
+# ==========================================
+# 6. ANA ÇALIŞTIRMA
+# ==========================================
 def main():
-    now_utc = datetime.now(timezone.utc)
-    today_str = now_utc.strftime("%Y-%m-%d")
-    state = load_state()
-    prev_signals = state.get("signals", {})
+    tum_semboller = list(set(KISA_VADE_ETFLER + UZUN_VADE_ETFLER))
+    veri_havuzu = {}
 
-    all_results = []
-    changed_alerts = []
-
-    for ticker, (name, cat) in ETFS.items():
+    for sym in tum_semboller:
         try:
-            res = analyze_etf(ticker, name, cat)
-            if not res:
-                continue
-            all_results.append(res)
-
-            # AKILLI HAFIZA: Sadece sinyal kodu değiştiyse ve kritik eşikteyse bildir
-            old_code = prev_signals.get(ticker)
-            new_code = res["signal_code"]
-            if new_code != old_code and (res["overall"] >= BUY_THRESHOLD or res["overall"] <= SELL_THRESHOLD):
-                changed_alerts.append((res, old_code))
-
-            prev_signals[ticker] = new_code
+            df_d, df_w = veri_cek(sym)
+            if df_d is not None:
+                veri_havuzu[sym] = (df_d, df_w)
         except Exception as e:
-            print(f"{ticker} analiz hatası: {e}")
+            print(f"{sym} verisi alınamadı: {e}")
 
-    all_results.sort(key=lambda x: x["overall"], reverse=True)
+    kisa_sonuclar = []
+    for sym in KISA_VADE_ETFLER:
+        if sym in veri_havuzu:
+            kisa_sonuclar.append(kisa_vade_analiz(sym, *veri_havuzu[sym]))
 
-    # Web uygulaması için data.json kaydet
-    with open("data.json", "w", encoding="utf-8") as f:
-        json.dump(
-            {"updated_at": now_utc.strftime("%d.%m.%Y %H:%M UTC"), "etfs": all_results},
-            f,
-            ensure_ascii=False,
-        )
+    uzun_sonuclar = []
+    for sym in UZUN_VADE_ETFLER:
+        if sym in veri_havuzu:
+            uzun_sonuclar.append(uzun_vade_analiz(sym, *veri_havuzu[sym]))
 
-    # Sadece değişen sinyalleri Telegram'a gönder
-    for a, old_code in changed_alerts:
-        reasons_md = "\n".join([f"• {r}" for r in a["reasons"][:4]])
-        change_note = "Yeni Sinyal" if not old_code else f"Durum Değişti ({old_code} → {a['signal_code']})"
-        msg = (
-            f"🔔 *ABD ETF SİNYALİ: {a['ticker']}* — {a['emoji']} {a['signal_label']}\n"
-            f"📌 _{change_note}_\n"
-            f"💲 *Fiyat:* ${a['price']:.2f} ({a['change_pct']:+.2f}%)\n"
-            f"📊 *Genel Skor:* {a['overall']}/100 _(Kısa: {a['short_score']} | Uzun: {a['long_score']})_\n"
-            f"🧭 *MTF:* {a['mtf_status']}\n\n"
-            f"💡 *Neden Sinyal Verdi?*\n{reasons_md}\n\n"
-            f"🛡 *Referanslar:*\n"
-            f"• Destek: ${a['support']:.2f} | Direnç: ${a['resistance']:.2f} | Stop: ${a['stop_loss']:.2f}"
-        )
-        send_telegram(msg)
+    # Fırsat skoruna göre en iyiler üstte görünsün
+    uzun_sonuclar.sort(key=lambda x: x["opportunity_score"], reverse=True)
 
-    # GÜN SONU BÜLTENİ: UTC 21:00 (TR 00:00) piyasa kapanışında günde 1 kez özet at
-    if now_utc.hour >= 21 and state.get("last_summary_date") != today_str and all_results:
-        lines = [f"📊 *ABD ETF GÜN SONU BÜLTENİ ({now_utc.strftime('%d.%m.%Y')})*\n"]
-        for r in all_results:
-            lines.append(
-                f"{r['emoji']} *{r['ticker']}*: ${r['price']:.2f} ({r['change_pct']:+.2f}%) | Skor: *{r['overall']}*"
-            )
-        lines.append("\n🌐 Canlı Terminal: https://madebyomer.github.io/bedava-calisan-bot/")
-        send_telegram("\n".join(lines))
-        state["last_summary_date"] = today_str
+    cikti = {
+        "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "short_term": kisa_sonuclar,
+        "long_term": uzun_sonuclar
+    }
 
-    state["signals"] = prev_signals
-    save_state(state)
-    print(f"Tamamlandı: {len(all_results)} ETF, {len(changed_alerts)} yeni sinyal değişimi.")
+    with open("signals.json", "w", encoding="utf-8") as f:
+        json.dump(cikti, f, ensure_ascii=False, indent=2)
+
+    # Sadece aksiyon gerektiren sinyalleri Telegram'a özetle
+    al_sat_mesaj = [
+        f"• <b>{x['symbol']}</b> (${x['price']}) → <b>{x['signal']}</b> | {x['reasons'][0]}"
+        for x in kisa_sonuclar if x["signal"] in ("AL", "SAT")
+    ]
+    kartopu_mesaj = [
+        f"• <b>{x['symbol']}</b> (${x['price']}) → Skor {x['opportunity_score']}/10 | Zirveden %{abs(x['drawdown_52w_pct'])}"
+        for x in uzun_sonuclar if x["action"] == "GÜÇLÜ FIRSAT"
+    ]
+
+    if al_sat_mesaj or kartopu_mesaj:
+        metin = "📊 <b>ETF Sinyal Güncellemesi</b>\n\n"
+        if al_sat_mesaj:
+            metin += "⚡ <b>Kısa Vade (Al-Sat):</b>\n" + "\n".join(al_sat_mesaj) + "\n\n"
+        if kartopu_mesaj:
+            metin += "❄️ <b>Uzun Vade (Kartopu Fırsatı):</b>\n" + "\n".join(kartopu_mesaj)
+        telegram_gonder(metin)
+
+    print("Analiz tamamlandı ve signals.json güncellendi.")
 
 
 if __name__ == "__main__":
