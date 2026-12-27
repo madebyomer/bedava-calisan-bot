@@ -20,10 +20,28 @@ UZUN_VADE_ETFLER = [
 
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
+SIGNALS_FILE = "signals.json"
 
 
 # ==========================================
-# 2. TEKNİK GÖSTERGE FONKSİYONLARI
+# 2. ESKİ SİNYALLERİ OKUMA (Fark Kontrolü İçin)
+# ==========================================
+def eski_sinyalleri_yukle():
+    if not os.path.exists(SIGNALS_FILE):
+        return {}, {}
+    try:
+        with open(SIGNALS_FILE, "r", encoding="utf-8") as f:
+            eski = json.load(f)
+        eski_kisa = {x["symbol"]: x["signal"] for x in eski.get("short_term", [])}
+        eski_uzun = {x["symbol"]: x["action"] for x in eski.get("long_term", [])}
+        return eski_kisa, eski_uzun
+    except Exception as e:
+        print(f"Eski signals.json okunamadı: {e}")
+        return {}, {}
+
+
+# ==========================================
+# 3. TEKNİK GÖSTERGE FONKSİYONLARI
 # ==========================================
 def hesapla_rsi(series, period=14):
     delta = series.diff()
@@ -53,7 +71,7 @@ def veri_cek(symbol):
 
 
 # ==========================================
-# 3. KISA VADE (AL-SAT / SWING) ANALİZİ
+# 4. KISA VADE (AL-SAT / SWING) ANALİZİ
 # ==========================================
 def kisa_vade_analiz(symbol, df_d, df_w):
     close = df_d["Close"]
@@ -84,7 +102,6 @@ def kisa_vade_analiz(symbol, df_d, df_w):
     puan = 0
     nedenler = []
 
-    # Trend (EMA 20 / 50)
     if ema20.iloc[-1] > ema50.iloc[-1]:
         puan += 1
         nedenler.append("Kısa vadeli trend yukarı (EMA20 > EMA50)")
@@ -92,7 +109,6 @@ def kisa_vade_analiz(symbol, df_d, df_w):
         puan -= 1
         nedenler.append("Kısa vadeli trend zayıf (EMA20 < EMA50)")
 
-    # RSI (Günlük + Haftalık)
     if son_rsi_d < 35:
         puan += 2
         nedenler.append(f"Günlük RSI aşırı satımda ({son_rsi_d:.1f})")
@@ -106,7 +122,6 @@ def kisa_vade_analiz(symbol, df_d, df_w):
         puan -= 1
         nedenler.append(f"Haftalık RSI şişmiş ({son_rsi_w:.1f})")
 
-    # MACD
     if macd.iloc[-1] > macd_sig.iloc[-1]:
         puan += 1
         nedenler.append("MACD pozitif bölgede")
@@ -114,7 +129,6 @@ def kisa_vade_analiz(symbol, df_d, df_w):
         puan -= 1
         nedenler.append("MACD negatif kesmiş")
 
-    # Bollinger
     if fiyat <= bb_alt.iloc[-1]:
         puan += 1
         nedenler.append("Bollinger alt bandına temas etti")
@@ -122,11 +136,9 @@ def kisa_vade_analiz(symbol, df_d, df_w):
         puan -= 1
         nedenler.append("Bollinger üst bandında dirençte")
 
-    # Hacim teyidi
     if hacim_orani >= 1.3:
         nedenler.append(f"Hacim ortalamanın {hacim_orani:.1f}x üzerinde")
 
-    # Sinyal Kararı
     if puan >= 3:
         sinyal = "AL"
     elif puan <= -3:
@@ -153,7 +165,7 @@ def kisa_vade_analiz(symbol, df_d, df_w):
 
 
 # ==========================================
-# 4. UZUN VADE (KARTOPU / BİRİKTİRME) ANALİZİ
+# 5. UZUN VADE (KARTOPU / BİRİKTİRME) ANALİZİ
 # ==========================================
 def uzun_vade_analiz(symbol, df_d, df_w):
     close = df_d["Close"]
@@ -164,11 +176,10 @@ def uzun_vade_analiz(symbol, df_d, df_w):
     ema200_fark_pct = ((fiyat - ema200) / ema200) * 100
 
     zirve_52h = float(df_d["High"].tail(252).max())
-    zirveden_dusus_pct = ((fiyat - zirve_52h) / zirve_52h) * 100  # Negatif değer
+    zirveden_dusus_pct = ((fiyat - zirve_52h) / zirve_52h) * 100
 
     rsi_w = float(hesapla_rsi(df_w["Close"], 14).iloc[-1])
 
-    # 1-10 arası Kartopu Fırsat Skoru
     firsat_skoru = 5
     nedenler = []
 
@@ -226,7 +237,7 @@ def uzun_vade_analiz(symbol, df_d, df_w):
 
 
 # ==========================================
-# 5. TELEGRAM BİLDİRİMİ
+# 6. TELEGRAM BİLDİRİMİ
 # ==========================================
 def telegram_gonder(mesaj):
     if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
@@ -237,9 +248,11 @@ def telegram_gonder(mesaj):
 
 
 # ==========================================
-# 6. ANA ÇALIŞTIRMA
+# 7. ANA ÇALIŞTIRMA
 # ==========================================
 def main():
+    eski_kisa, eski_uzun = eski_sinyalleri_yukle()
+
     tum_semboller = list(set(KISA_VADE_ETFLER + UZUN_VADE_ETFLER))
     veri_havuzu = {}
 
@@ -261,7 +274,6 @@ def main():
         if sym in veri_havuzu:
             uzun_sonuclar.append(uzun_vade_analiz(sym, *veri_havuzu[sym]))
 
-    # Fırsat skoruna göre en iyiler üstte görünsün
     uzun_sonuclar.sort(key=lambda x: x["opportunity_score"], reverse=True)
 
     cikti = {
@@ -270,28 +282,36 @@ def main():
         "long_term": uzun_sonuclar
     }
 
-    with open("signals.json", "w", encoding="utf-8") as f:
+    with open(SIGNALS_FILE, "w", encoding="utf-8") as f:
         json.dump(cikti, f, ensure_ascii=False, indent=2)
 
-    # Sadece aksiyon gerektiren sinyalleri Telegram'a özetle
-    al_sat_mesaj = [
-        f"• <b>{x['symbol']}</b> (${x['price']}) → <b>{x['signal']}</b> | {x['reasons'][0]}"
-        for x in kisa_sonuclar if x["signal"] in ("AL", "SAT")
-    ]
-    kartopu_mesaj = [
-        f"• <b>{x['symbol']}</b> (${x['price']}) → Skor {x['opportunity_score']}/10 | Zirveden %{abs(x['drawdown_52w_pct'])}"
-        for x in uzun_sonuclar if x["action"] == "GÜÇLÜ FIRSAT"
-    ]
+    # Sadece YENİ veya DEĞİŞEN sinyalleri filtrele
+    yeni_kisa_mesaj = []
+    for x in kisa_sonuclar:
+        onceki = eski_kisa.get(x["symbol"], "BEKLE")
+        if x["signal"] in ("AL", "SAT") and x["signal"] != onceki:
+            yeni_kisa_mesaj.append(
+                f"• <b>{x['symbol']}</b> (${x['price']}) → {onceki} ➡️ <b>{x['signal']}</b>\n  <i>{x['reasons'][0]}</i>"
+            )
 
-    if al_sat_mesaj or kartopu_mesaj:
-        metin = "📊 <b>ETF Sinyal Güncellemesi</b>\n\n"
-        if al_sat_mesaj:
-            metin += "⚡ <b>Kısa Vade (Al-Sat):</b>\n" + "\n".join(al_sat_mesaj) + "\n\n"
-        if kartopu_mesaj:
-            metin += "❄️ <b>Uzun Vade (Kartopu Fırsatı):</b>\n" + "\n".join(kartopu_mesaj)
+    yeni_uzun_mesaj = []
+    for x in uzun_sonuclar:
+        onceki = eski_uzun.get(x["symbol"], "KADEMELİ AL (DCA)")
+        if x["action"] == "GÜÇLÜ FIRSAT" and onceki != "GÜÇLÜ FIRSAT":
+            yeni_uzun_mesaj.append(
+                f"• <b>{x['symbol']}</b> (${x['price']}) → Skor {x['opportunity_score']}/10 (Zirveden %{abs(x['drawdown_52w_pct'])})"
+            )
+
+    if yeni_kisa_mesaj or yeni_uzun_mesaj:
+        metin = "🚨 <b>Yeni ETF Sinyal Değişikliği</b>\n\n"
+        if yeni_kisa_mesaj:
+            metin += "⚡ <b>Kısa Vade (Al-Sat):</b>\n" + "\n".join(yeni_kisa_mesaj) + "\n\n"
+        if yeni_uzun_mesaj:
+            metin += "❄️ <b>Uzun Vade (Yeni Kartopu Fırsatı):</b>\n" + "\n".join(yeni_uzun_mesaj)
         telegram_gonder(metin)
-
-    print("Analiz tamamlandı ve signals.json güncellendi.")
+        print("Yeni sinyal değişiklikleri Telegram'a gönderildi.")
+    else:
+        print("Yeni sinyal değişikliği yok, sadece web sitesi (signals.json) güncellendi.")
 
 
 if __name__ == "__main__":
