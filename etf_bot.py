@@ -7,7 +7,7 @@ import yfinance as yf
 from datetime import datetime, timezone
 
 # ==========================================
-# 1. ETF LİSTELERİ (İstediğin gibi ekle/çıkar)
+# 1. ETF LİSTELERİ
 # ==========================================
 KISA_VADE_ETFLER = [
     "SPY", "QQQ", "IWM", "DIA", "XLK", "XLF", "XLE",
@@ -20,11 +20,12 @@ UZUN_VADE_ETFLER = [
 
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 SIGNALS_FILE = "signals.json"
 
 
 # ==========================================
-# 2. ESKİ SİNYALLERİ OKUMA (Fark Kontrolü İçin)
+# 2. ESKİ SİNYALLERİ OKUMA
 # ==========================================
 def eski_sinyalleri_yukle():
     if not os.path.exists(SIGNALS_FILE):
@@ -71,7 +72,7 @@ def veri_cek(symbol):
 
 
 # ==========================================
-# 4. KISA VADE (AL-SAT / SWING) ANALİZİ
+# 4. KISA VE UZUN VADE ANALİZLERİ
 # ==========================================
 def kisa_vade_analiz(symbol, df_d, df_w):
     close = df_d["Close"]
@@ -139,15 +140,7 @@ def kisa_vade_analiz(symbol, df_d, df_w):
     if hacim_orani >= 1.3:
         nedenler.append(f"Hacim ortalamanın {hacim_orani:.1f}x üzerinde")
 
-    if puan >= 3:
-        sinyal = "AL"
-    elif puan <= -3:
-        sinyal = "SAT"
-    else:
-        sinyal = "BEKLE"
-
-    stop_loss = round(fiyat - (1.5 * float(atr)), 2)
-    kar_al = round(fiyat + (2.5 * float(atr)), 2)
+    sinyal = "AL" if puan >= 3 else ("SAT" if puan <= -3 else "BEKLE")
 
     return {
         "symbol": symbol,
@@ -158,15 +151,13 @@ def kisa_vade_analiz(symbol, df_d, df_w):
         "rsi_daily": round(son_rsi_d, 1),
         "rsi_weekly": round(son_rsi_w, 1),
         "volume_ratio": round(float(hacim_orani), 2),
-        "stop_loss": stop_loss,
-        "take_profit": kar_al,
-        "reasons": nedenler
+        "stop_loss": round(fiyat - (1.5 * float(atr)), 2),
+        "take_profit": round(fiyat + (2.5 * float(atr)), 2),
+        "reasons": nedenler,
+        "ai_comment": ""
     }
 
 
-# ==========================================
-# 5. UZUN VADE (KARTOPU / BİRİKTİRME) ANALİZİ
-# ==========================================
 def uzun_vade_analiz(symbol, df_d, df_w):
     close = df_d["Close"]
     fiyat = float(close.iloc[-1])
@@ -177,7 +168,6 @@ def uzun_vade_analiz(symbol, df_d, df_w):
 
     zirve_52h = float(df_d["High"].tail(252).max())
     zirveden_dusus_pct = ((fiyat - zirve_52h) / zirve_52h) * 100
-
     rsi_w = float(hesapla_rsi(df_w["Close"], 14).iloc[-1])
 
     firsat_skoru = 5
@@ -214,13 +204,7 @@ def uzun_vade_analiz(symbol, df_d, df_w):
         nedenler.append(f"Haftalık RSI yüksek ({rsi_w:.1f}), acele etme")
 
     firsat_skoru = max(1, min(10, firsat_skoru))
-
-    if firsat_skoru >= 8:
-        aksiyon = "GÜÇLÜ FIRSAT"
-    elif firsat_skoru >= 5:
-        aksiyon = "KADEMELİ AL (DCA)"
-    else:
-        aksiyon = "PAHALI / BEKLE"
+    aksiyon = "GÜÇLÜ FIRSAT" if firsat_skoru >= 8 else ("KADEMELİ AL (DCA)" if firsat_skoru >= 5 else "PAHALI / BEKLE")
 
     return {
         "symbol": symbol,
@@ -232,8 +216,65 @@ def uzun_vade_analiz(symbol, df_d, df_w):
         "ema200": round(ema200, 2),
         "ema200_diff_pct": round(ema200_fark_pct, 2),
         "rsi_weekly": round(rsi_w, 1),
-        "reasons": nedenler
+        "reasons": nedenler,
+        "ai_comment": ""
     }
+
+
+# ==========================================
+# 5. GEMINI API İLE İNSAN DİLİNE ÇEVİRME (Tek İstek)
+# ==========================================
+def gemini_yorumlari_ekle(kisa_sonuclar, uzun_sonuclar):
+    if not GEMINI_API_KEY:
+        print("GEMINI_API_KEY bulunamadı, yapay zeka yorumu atlandı.")
+        return
+
+    ozet_veri = {
+        "short_term": [
+            {
+                "symbol": x["symbol"], "signal": x["signal"],
+                "rsi_d": x["rsi_daily"], "rsi_w": x["rsi_weekly"],
+                "vol": x["volume_ratio"], "reasons": x["reasons"]
+            } for x in kisa_sonuclar
+        ],
+        "long_term": [
+            {
+                "symbol": x["symbol"], "action": x["action"],
+                "score": x["opportunity_score"], "drawdown": x["drawdown_52w_pct"],
+                "ema200_diff": x["ema200_diff_pct"], "rsi_w": x["rsi_weekly"]
+            } for x in uzun_sonuclar
+        ]
+    }
+
+    prompt = (
+        "Sen sade ve net konuşan bir ABD ETF analistisin. "
+        "Aşağıdaki teknik verileri incele ve her ETF için yatırımcıya hitap eden, "
+        "teknik jargona boğmayan, TAM OLARAK 2 CÜMLELİK akıcı Türkçe yorum yaz. "
+        "Kısa vadede al-sat fırsatını/riskini, uzun vadede ise kartopu/biriktirme için fiyatın ucuz mu pahalı mı olduğunu anlat. "
+        "Sadece şu JSON formatında cevap ver:\n"
+        '{"short_term": {"SPY": "2 cümlelik yorum..."}, "long_term": {"VOO": "2 cümlelik yorum..."}}\n\n'
+        f"Veriler:\n{json.dumps(ozet_veri, ensure_ascii=False)}"
+    )
+
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.4}
+    }
+
+    try:
+        res = requests.post(url, json=payload, timeout=45)
+        res.raise_for_status()
+        text = res.json()["candidates"][0]["content"]["parts"][0]["text"]
+        yorumlar = json.loads(text)
+
+        for x in kisa_sonuclar:
+            x["ai_comment"] = yorumlar.get("short_term", {}).get(x["symbol"], "")
+        for x in uzun_sonuclar:
+            x["ai_comment"] = yorumlar.get("long_term", {}).get(x["symbol"], "")
+        print("Gemini yapay zeka yorumları başarıyla eklendi.")
+    except Exception as e:
+        print(f"Gemini API hatası (bot çalışmaya devam edecek): {e}")
 
 
 # ==========================================
@@ -241,7 +282,6 @@ def uzun_vade_analiz(symbol, df_d, df_w):
 # ==========================================
 def telegram_gonder(mesaj):
     if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
-        print("Telegram bilgileri eksik, bildirim atlandı.")
         return
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
     requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": mesaj, "parse_mode": "HTML"})
@@ -252,7 +292,6 @@ def telegram_gonder(mesaj):
 # ==========================================
 def main():
     eski_kisa, eski_uzun = eski_sinyalleri_yukle()
-
     tum_semboller = list(set(KISA_VADE_ETFLER + UZUN_VADE_ETFLER))
     veri_havuzu = {}
 
@@ -264,17 +303,12 @@ def main():
         except Exception as e:
             print(f"{sym} verisi alınamadı: {e}")
 
-    kisa_sonuclar = []
-    for sym in KISA_VADE_ETFLER:
-        if sym in veri_havuzu:
-            kisa_sonuclar.append(kisa_vade_analiz(sym, *veri_havuzu[sym]))
-
-    uzun_sonuclar = []
-    for sym in UZUN_VADE_ETFLER:
-        if sym in veri_havuzu:
-            uzun_sonuclar.append(uzun_vade_analiz(sym, *veri_havuzu[sym]))
-
+    kisa_sonuclar = [kisa_vade_analiz(s, *veri_havuzu[s]) for s in KISA_VADE_ETFLER if s in veri_havuzu]
+    uzun_sonuclar = [uzun_vade_analiz(s, *veri_havuzu[s]) for s in UZUN_VADE_ETFLER if s in veri_havuzu]
     uzun_sonuclar.sort(key=lambda x: x["opportunity_score"], reverse=True)
+
+    # Gemini yorumlarını tek seferde üret
+    gemini_yorumlari_ekle(kisa_sonuclar, uzun_sonuclar)
 
     cikti = {
         "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
@@ -285,22 +319,20 @@ def main():
     with open(SIGNALS_FILE, "w", encoding="utf-8") as f:
         json.dump(cikti, f, ensure_ascii=False, indent=2)
 
-    # Sadece YENİ veya DEĞİŞEN sinyalleri filtrele
+    # Telegram'a sadece yeni/değişen sinyalleri AI yorumuyla gönder
     yeni_kisa_mesaj = []
     for x in kisa_sonuclar:
         onceki = eski_kisa.get(x["symbol"], "BEKLE")
         if x["signal"] in ("AL", "SAT") and x["signal"] != onceki:
-            yeni_kisa_mesaj.append(
-                f"• <b>{x['symbol']}</b> (${x['price']}) → {onceki} ➡️ <b>{x['signal']}</b>\n  <i>{x['reasons'][0]}</i>"
-            )
+            yorum = x["ai_comment"] or x["reasons"][0]
+            yeni_kisa_mesaj.append(f"• <b>{x['symbol']}</b> (${x['price']}) → {onceki} ➡️ <b>{x['signal']}</b>\n  ✨ {yorum}")
 
     yeni_uzun_mesaj = []
     for x in uzun_sonuclar:
         onceki = eski_uzun.get(x["symbol"], "KADEMELİ AL (DCA)")
         if x["action"] == "GÜÇLÜ FIRSAT" and onceki != "GÜÇLÜ FIRSAT":
-            yeni_uzun_mesaj.append(
-                f"• <b>{x['symbol']}</b> (${x['price']}) → Skor {x['opportunity_score']}/10 (Zirveden %{abs(x['drawdown_52w_pct'])})"
-            )
+            yorum = x["ai_comment"] or f"Zirveden %{abs(x['drawdown_52w_pct'])} aşağıda"
+            yeni_uzun_mesaj.append(f"• <b>{x['symbol']}</b> (${x['price']}) → Skor {x['opportunity_score']}/10\n  ✨ {yorum}")
 
     if yeni_kisa_mesaj or yeni_uzun_mesaj:
         metin = "🚨 <b>Yeni ETF Sinyal Değişikliği</b>\n\n"
@@ -311,7 +343,7 @@ def main():
         telegram_gonder(metin)
         print("Yeni sinyal değişiklikleri Telegram'a gönderildi.")
     else:
-        print("Yeni sinyal değişikliği yok, sadece web sitesi (signals.json) güncellendi.")
+        print("Yeni sinyal değişikliği yok, sadece web sitesi güncellendi.")
 
 
 if __name__ == "__main__":
