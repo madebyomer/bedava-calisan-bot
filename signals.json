@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27 20:17 UTC",
+  "updated_at": "2026-12-28 11:59 UTC",
   "short_term": [
     {
       "symbol": "SPY",
@@ -15,7 +15,8 @@
       "reasons": [
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
-      ]
+      ],
+      "ai_comment": ""
     },
     {
       "symbol": "QQQ",
@@ -31,7 +32,8 @@
       "reasons": [
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
-      ]
+      ],
+      "ai_comment": ""
     },
     {
       "symbol": "IWM",
@@ -47,7 +49,8 @@
       "reasons": [
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
-      ]
+      ],
+      "ai_comment": ""
     },
     {
       "symbol": "DIA",
@@ -63,7 +66,8 @@
       "reasons": [
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
-      ]
+      ],
+      "ai_comment": ""
     },
     {
       "symbol": "XLK",
@@ -79,7 +83,8 @@
       "reasons": [
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
-      ]
+      ],
+      "ai_comment": ""
     },
     {
       "symbol": "XLF",
@@ -95,7 +100,8 @@
       "reasons": [
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
-      ]
+      ],
+      "ai_comment": ""
     },
     {
       "symbol": "XLE",
@@ -111,7 +117,8 @@
       "reasons": [
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
-      ]
+      ],
+      "ai_comment": ""
     },
     {
       "symbol": "XLV",
@@ -127,7 +134,8 @@
       "reasons": [
         "Kısa vadeli trend yukarı (EMA20 > EMA50)",
         "MACD pozitif bölgede"
-      ]
+      ],
+      "ai_comment": ""
     },
     {
       "symbol": "SMH",
@@ -143,7 +151,8 @@
       "reasons": [
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
-      ]
+      ],
+      "ai_comment": ""
     },
     {
       "symbol": "GLD",
@@ -159,7 +168,8 @@
       "reasons": [
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
-      ]
+      ],
+      "ai_comment": ""
     },
     {
       "symbol": "TLT",
@@ -175,7 +185,8 @@
       "reasons": [
         "Kısa vadeli trend yukarı (EMA20 > EMA50)",
         "MACD negatif kesmiş"
-      ]
+      ],
+      "ai_comment": ""
     },
     {
       "symbol": "SOXX",
@@ -191,7 +202,8 @@
       "reasons": [
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
-      ]
+      ],
+      "ai_comment": ""
     },
     {
       "symbol": "XBI",
@@ -207,7 +219,8 @@
       "reasons": [
         "Kısa vadeli trend yukarı (EMA20 > EMA50)",
         "MACD negatif kesmiş"
-      ]
+      ],
+      "ai_comment": ""
     }
   ],
   "long_term": [
@@ -224,7 +237,8 @@
       "reasons": [
         "Zirveden %9.5 geri çekilmiş",
         "200 günlük ortalamanın %1.7 altında (ucuz bölge)"
-      ]
+      ],
+      "ai_comment": ""
     },
     {
       "symbol": "QQQ",
@@ -239,7 +253,8 @@
       "reasons": [
         "Zirveden %10.6 geri çekilmiş",
         "200 günlük ortalamaya yakın destek bölgesinde"
-      ]
+      ],
+      "ai_comment": ""
     },
     {
       "symbol": "VOO",
@@ -254,7 +269,8 @@
       "reasons": [
         "Zirveden %5.0 aşağıda",
         "200 günlük ortalamaya yakın destek bölgesinde"
-      ]
+      ],
+      "ai_comment": ""
     },
     {
       "symbol": "VTI",
@@ -269,7 +285,8 @@
       "reasons": [
         "Zirveden %4.8 aşağıda",
         "200 günlük ortalamaya yakın destek bölgesinde"
-      ]
+      ],
+      "ai_comment": ""
     },
     {
       "symbol": "SPY",
@@ -284,7 +301,8 @@
       "reasons": [
         "Zirveden %5.0 aşağıda",
         "200 günlük ortalamaya yakın destek bölgesinde"
-      ]
+      ],
+      "ai_comment": ""
     },
     {
       "symbol": "DIA",
@@ -299,7 +317,8 @@
       "reasons": [
         "Zirveden %7.1 aşağıda",
         "200 günlük ortalamaya yakın destek bölgesinde"
-      ]
+      ],
+      "ai_comment": ""
     },
     {
       "symbol": "SCHD",
@@ -313,7 +332,8 @@
       "rsi_weekly": 56.8,
       "reasons": [
         "52 haftalık zirvesine çok yakın"
-      ]
+      ],
+      "ai_comment": ""
     },
     {
       "symbol": "VIG",
@@ -327,7 +347,8 @@
       "rsi_weekly": 56.4,
       "reasons": [
         "52 haftalık zirvesine çok yakın"
-      ]
+      ],
+      "ai_comment": ""
     }
   ]
 }
