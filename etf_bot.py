@@ -1,5 +1,7 @@
 import os
+import re
 import json
+import time
 import requests
 import numpy as np
 import pandas as pd
@@ -20,7 +22,8 @@ UZUN_VADE_ETFLER = [
 
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+GEMINI_API_KEY = (os.getenv("GEMINI_API_KEY") or "").strip()
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 SIGNALS_FILE = "signals.json"
 
 
@@ -265,10 +268,38 @@ def uzun_vade_analiz(symbol, df_d, df_w):
 # ==========================================
 # 6. GEMINI API İLE İNSAN DİLİNE ÇEVİRME
 # ==========================================
+def _sozluk_normalize(bolum):
+    sonuc = {}
+    if isinstance(bolum, dict):
+        for k, v in bolum.items():
+            sembol = str(k).upper().strip()
+            if isinstance(v, str):
+                sonuc[sembol] = v.strip()
+            elif isinstance(v, dict):
+                yorum = v.get("comment") or v.get("yorum") or v.get("ai_comment") or v.get("text") or ""
+                if isinstance(yorum, str):
+                    sonuc[sembol] = yorum.strip()
+    elif isinstance(bolum, list):
+        for item in bolum:
+            if isinstance(item, dict) and item.get("symbol"):
+                sembol = str(item["symbol"]).upper().strip()
+                yorum = item.get("comment") or item.get("yorum") or item.get("ai_comment") or item.get("text") or ""
+                if isinstance(yorum, str):
+                    sonuc[sembol] = yorum.strip()
+    return sonuc
+
+
 def gemini_yorumlari_ekle(kisa_sonuclar, uzun_sonuclar):
     if not GEMINI_API_KEY:
-        print("GEMINI_API_KEY bulunamadı, yapay zeka yorumu atlandı.")
+        print("[HATA] GEMINI_API_KEY bulunamadı! GitHub Secrets ve workflow .yml içindeki env ayarını kontrol et.")
         return
+
+    if not kisa_sonuclar and not uzun_sonuclar:
+        print("[UYARI] Analiz sonucu olmadığı için Gemini çağrısı atlandı.")
+        return
+
+    kisa_semboller = list(dict.fromkeys(x["symbol"] for x in kisa_sonuclar))
+    uzun_semboller = list(dict.fromkeys(x["symbol"] for x in uzun_sonuclar))
 
     ozet_veri = {
         "short_term": [
@@ -292,30 +323,119 @@ def gemini_yorumlari_ekle(kisa_sonuclar, uzun_sonuclar):
         "Aşağıdaki teknik verileri incele ve her ETF için yatırımcıya hitap eden, "
         "teknik jargona boğmayan, TAM OLARAK 2 CÜMLELİK akıcı Türkçe yorum yaz. "
         "Kısa vadede al-sat fırsatını/riskini, uzun vadede ise kartopu/biriktirme için fiyatın ucuz mu pahalı mı olduğunu anlat. "
-        "Sadece şu JSON formatında cevap ver:\n"
+        "Her sembolü mutlaka doldur ve sadece şu JSON formatında cevap ver:\n"
         '{"short_term": {"SPY": "2 cümlelik yorum..."}, "long_term": {"VOO": "2 cümlelik yorum..."}}\n\n'
         f"Veriler:\n{json.dumps(ozet_veri, ensure_ascii=False)}"
     )
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={GEMINI_API_KEY}"
+    schema_props = {}
+    schema_req = []
+    if kisa_semboller:
+        schema_props["short_term"] = {
+            "type": "OBJECT",
+            "properties": {s: {"type": "STRING"} for s in kisa_semboller},
+            "required": kisa_semboller
+        }
+        schema_req.append("short_term")
+    if uzun_semboller:
+        schema_props["long_term"] = {
+            "type": "OBJECT",
+            "properties": {s: {"type": "STRING"} for s in uzun_semboller},
+            "required": uzun_semboller
+        }
+        schema_req.append("long_term")
+
+    response_schema = {
+        "type": "OBJECT",
+        "properties": schema_props,
+        "required": schema_req
+    }
+
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.4}
+        "generationConfig": {
+            "responseMimeType": "application/json",
+            "responseSchema": response_schema,
+            "temperature": 0.4,
+            "maxOutputTokens": 4096
+        }
     }
 
     try:
-        res = requests.post(url, json=payload, timeout=45)
-        res.raise_for_status()
-        text = res.json()["candidates"][0]["content"]["parts"][0]["text"]
-        yorumlar = json.loads(text)
+        res = None
+        for attempt in range(1, 4):
+            res = requests.post(url, json=payload, timeout=60)
+            if res.status_code == 429 and attempt < 3:
+                bekleme = 20 * attempt
+                print(f"[UYARI] Gemini kota sınırına (429) takıldı. {bekleme} sn bekleniyor... (Deneme {attempt}/3)")
+                time.sleep(bekleme)
+                continue
+            if res.status_code == 400 and "schema" in res.text.lower() and "responseSchema" in payload["generationConfig"]:
+                print("[UYARI] responseSchema reddedildi, şemasız JSON modunda tekrar deneniyor...")
+                payload["generationConfig"].pop("responseSchema", None)
+                continue
+            break
 
+        if res is None or res.status_code != 200:
+            durum = res.status_code if res is not None else "yok"
+            detay = res.text[:500] if res is not None else ""
+            print(f"[HATA] Gemini HTTP {durum}: {detay}")
+            return
+
+        data = res.json()
+        candidates = data.get("candidates") or []
+        if not candidates:
+            print(f"[HATA] Gemini boş candidate döndürdü: {json.dumps(data, ensure_ascii=False)[:500]}")
+            return
+
+        parts = (candidates[0].get("content") or {}).get("parts") or []
+        text = "".join(p.get("text", "") for p in parts).strip()
+        if not text:
+            print(f"[HATA] Gemini metin içeriği boş: {json.dumps(candidates[0], ensure_ascii=False)[:500]}")
+            return
+
+        cleaned = re.sub(r"^```(?:json)?\s*", "", text, flags=re.IGNORECASE)
+        cleaned = re.sub(r"\s*```$", "", cleaned).strip()
+        yorumlar = json.loads(cleaned)
+
+        if not isinstance(yorumlar, dict):
+            print(f"[HATA] Beklenmeyen JSON tipi ({type(yorumlar).__name__}): {text[:500]}")
+            return
+
+        if "short_term" not in yorumlar and "long_term" not in yorumlar:
+            for val in yorumlar.values():
+                if isinstance(val, dict) and ("short_term" in val or "long_term" in val):
+                    yorumlar = val
+                    break
+
+        kisa_map = _sozluk_normalize(yorumlar.get("short_term") or yorumlar.get("kisa_vade"))
+        uzun_map = _sozluk_normalize(yorumlar.get("long_term") or yorumlar.get("uzun_vade"))
+
+        if not kisa_map and not uzun_map:
+            duz_map = _sozluk_normalize(yorumlar)
+            kisa_map = duz_map
+            uzun_map = duz_map
+
+        kisa_dolu = 0
         for x in kisa_sonuclar:
-            x["ai_comment"] = yorumlar.get("short_term", {}).get(x["symbol"], "")
+            yorum = kisa_map.get(x["symbol"].upper().strip(), "")
+            x["ai_comment"] = yorum
+            if yorum:
+                kisa_dolu += 1
+
+        uzun_dolu = 0
         for x in uzun_sonuclar:
-            x["ai_comment"] = yorumlar.get("long_term", {}).get(x["symbol"], "")
-        print("Gemini yapay zeka yorumları başarıyla eklendi.")
+            yorum = uzun_map.get(x["symbol"].upper().strip(), "")
+            x["ai_comment"] = yorum
+            if yorum:
+                uzun_dolu += 1
+
+        print(f"Gemini yorumları eklendi -> Kısa vade: {kisa_dolu}/{len(kisa_sonuclar)}, Uzun vade: {uzun_dolu}/{len(uzun_sonuclar)}")
+        if kisa_dolu < len(kisa_sonuclar) or uzun_dolu < len(uzun_sonuclar):
+            print(f"[UYARI] Eksik yorum var. Ham Gemini yanıtı: {text[:600]}")
     except Exception as e:
-        print(f"Gemini API hatası (bot çalışmaya devam edecek): {e}")
+        print(f"[HATA] Gemini API hatası (bot çalışmaya devam edecek): {e}")
 
 
 # ==========================================
