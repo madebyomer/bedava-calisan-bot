@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28 12:44 UTC",
+  "updated_at": "2026-12-28 12:53 UTC",
   "market_mood": {
     "vix": 17.24,
     "change_pct": 16.33,
@@ -23,7 +23,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Kısa vadede trend zayıf seyrettiği için şu an için acele etmeyip kenarda beklemek en güvenlisi gibi duruyor. Mevcut kararsız fiyat hareketi yeni bir al-sat fırsatı sunmaktan uzak."
+      "ai_comment": ""
     },
     {
       "symbol": "QQQ",
@@ -40,7 +40,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Kısa vadede momentum zayıfken risk almamak ve piyasanın yönünü netleştirmesini beklemek en iyisidir. Anlık dalgalanmalar net bir alım fırsatı yaratmıyor."
+      "ai_comment": ""
     },
     {
       "symbol": "IWM",
@@ -57,7 +57,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Kısa vadeli zayıflık sürerken bu enstrümanda yeni bir pozisyon açmak için acele edilmemelidir. Fiyatın mevcut hareketinde net bir al-sat fırsatı görünmüyor."
+      "ai_comment": ""
     },
     {
       "symbol": "DIA",
@@ -74,7 +74,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Kısa vadede trend baskı altında olduğu için alım için acele edilmemeli ve bir süre kenardan izlenmelidir. Mevcut görünüm kısa vadeli oyunculara net bir fırsat tanımıyor."
+      "ai_comment": ""
     },
     {
       "symbol": "XLK",
@@ -91,7 +91,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Kısa vadeli göstergeler zayıflığa işaret ettiğinden, bu aşamada yeni bir al-sat hamlesi yapmak riskli olabilir. Piyasanın toparlanma sinyali vermesini beklemek daha akılcıdır."
+      "ai_comment": ""
     },
     {
       "symbol": "XLF",
@@ -108,7 +108,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Kısa vadede momentum yavaşladığı için şu an için temkinli kalıp beklemek en doğrusudur. Günlük dalgalanmalar cazip bir kısa vadeli fırsat barındırmıyor."
+      "ai_comment": ""
     },
     {
       "symbol": "XLE",
@@ -125,7 +125,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Kısa vadeli trendin zayıf seyri, bu aşamada yeni bir alım yapmayı riskli hale getiriyor. Bekle-gör politikası izlemek olası zararları önleyecektir."
+      "ai_comment": ""
     },
     {
       "symbol": "XLV",
@@ -142,7 +142,7 @@
         "Kısa vadeli trend yukarı (EMA20 > EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Kısa vadeli trend yukarı yönlü olsa da mevcut kararsızlık temkinli kalmayı gerektiriyor. Şu an için aceleci al-sat işlemlerinden kaçınmakta fayda var."
+      "ai_comment": ""
     },
     {
       "symbol": "SMH",
@@ -159,7 +159,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Kısa vadede zayıf görünüm devam ettiği için yeni bir işlem açmak yerine izlemede kalmak gerekir. Anlık fiyat hareketleri net bir fırsat sunmuyor."
+      "ai_comment": ""
     },
     {
       "symbol": "GLD",
@@ -176,7 +176,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Kısa vadeli zayıflık ve momentum kaybı nedeniyle bu varlıkta şu an için işlem yapılmamalıdır. Temkinli duruşu koruyarak doğru seviyeleri beklemek gerekir."
+      "ai_comment": ""
     },
     {
       "symbol": "TLT",
@@ -193,7 +193,7 @@
         "Kısa vadeli trend yukarı (EMA20 > EMA50)",
         "MACD negatif kesmiş"
       ],
-      "ai_comment": "Kısa vadede yön arayışı sürerken aceleci kararlar almak riskleri artırabilir. Güvenli bir al-sat fırsatı için sinyallerin netleşmesini beklemek şart."
+      "ai_comment": ""
     },
     {
       "symbol": "SOXX",
@@ -210,7 +210,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Kısa vadeli trenddeki zariflik nedeniyle bu dönemde temkinli olmak en iyi stratejidir. Net bir fırsat oluşana kadar nakitte veya beklemede kalmak kazandırır."
+      "ai_comment": ""
     },
     {
       "symbol": "XBI",
@@ -227,7 +227,7 @@
         "Kısa vadeli trend yukarı (EMA20 > EMA50)",
         "MACD negatif kesmiş"
       ],
-      "ai_comment": "Kısa vadeli hareket yukarı yönlü olsa da teknik sinyaller henüz güçlü bir alım için yeterli değil. Bu aşamada acele etmeyip piyasayı izlemek daha sağlıklıdır."
+      "ai_comment": ""
     }
   ],
   "long_term": [
@@ -245,7 +245,7 @@
         "Zirveden %9.5 geri çekilmiş",
         "200 günlük ortalamanın %1.7 altında (ucuz bölge)"
       ],
-      "ai_comment": "Uzun vadeli kartopu etkisi yaratmak için şu an oldukça cazip ve ucuz seviyelerde bulunuyor. Bu düşüşler biriktirme yapmak için yatırımcıya kaçırılmayacak güçlü bir fırsat sunuyor."
+      "ai_comment": ""
     },
     {
       "symbol": "QQQ",
@@ -261,7 +261,7 @@
         "Zirveden %10.6 geri çekilmiş",
         "200 günlük ortalamaya yakın destek bölgesinde"
       ],
-      "ai_comment": "Uzun vadeli büyüme odaklı yatırımcılar için fiyatlar şu an oldukça cazip bir alım bölgesi sunuyor. Kartopu misali varlık büyütmek adına bu seviyeler oldukça makul."
+      "ai_comment": ""
     },
     {
       "symbol": "VOO",
@@ -277,7 +277,7 @@
         "Zirveden %5.0 aşağıda",
         "200 günlük ortalamaya yakın destek bölgesinde"
       ],
-      "ai_comment": "Piyasa fiyatı uzun vadeli ortalamalarına yakın seyrettiği için tek seferde dalmak yerine kademeli biriktirme yapılmalıdır. Düzenli alımlarla kartopu etkisini başlatmak adına mantıklı seviyelerdeyiz."
+      "ai_comment": ""
     },
     {
       "symbol": "VTI",
@@ -293,7 +293,7 @@
         "Zirveden %4.8 aşağıda",
         "200 günlük ortalamaya yakın destek bölgesinde"
       ],
-      "ai_comment": "Geniş piyasa yelpazesiyle uzun vadeli birikim için ideal olan bu varlık, kademeli alımlarla portföye eklenebilir. Ne aşırı pahalı ne de aşırı ucuz olan bu fiyatlar düzenli yatırım için uygundur."
+      "ai_comment": ""
     },
     {
       "symbol": "SPY",
@@ -309,7 +309,7 @@
         "Zirveden %5.0 aşağıda",
         "200 günlük ortalamaya yakın destek bölgesinde"
       ],
-      "ai_comment": "Tarihi ortalamalarına kıyasla ne çok ucuz ne de pahalı olan bu piyasa için en iyisi kademeli alım yapmaktır. Uzun vadeli kartopu stratejisine düzenli eklemelerle devam edilebilir."
+      "ai_comment": ""
     },
     {
       "symbol": "DIA",
@@ -325,7 +325,7 @@
         "Zirveden %7.1 aşağıda",
         "200 günlük ortalamaya yakın destek bölgesinde"
       ],
-      "ai_comment": "Köklü şirketlerin yer aldığı bu sepet, mevcut fiyat seviyeleriyle kademeli biriktirmeye uygundur. Uzun vadeli yatırımı zamana yayarak maliyeti optimize etmek en sağlıklı yaklaşımdır."
+      "ai_comment": ""
     },
     {
       "symbol": "SCHD",
@@ -340,7 +340,7 @@
       "reasons": [
         "52 haftalık zirvesine çok yakın"
       ],
-      "ai_comment": "Şu anki fiyatları uzun vadeli ortalamalarına göre biraz primli ve pahalı duruyor. Bu nedenle acele etmek yerine daha uygun seviyeleri beklemek uzun vadede daha karlı olacaktır."
+      "ai_comment": ""
     },
     {
       "symbol": "VIG",
@@ -355,7 +355,7 @@
       "reasons": [
         "52 haftalık zirvesine çok yakın"
       ],
-      "ai_comment": "Temettü odaklı bu varlık için mevcut fiyatlar biraz yüksek seyretmektedir. Kartopu stratejisi için acele edilmemeli, olası bir geri çekilme sabırla beklenmelidir."
+      "ai_comment": ""
     }
   ]
 }
