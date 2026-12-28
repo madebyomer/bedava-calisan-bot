@@ -73,7 +73,6 @@
 
     .refresh-btn:hover { border-color: var(--blue); }
 
-    /* Sekmeler */
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -108,7 +107,6 @@
       opacity: 0.85;
     }
 
-    /* Filtreler */
     .filters {
       display: flex;
       flex-wrap: wrap;
@@ -132,7 +130,6 @@
       border-color: #4b5563;
     }
 
-    /* Kart Izgarası */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
@@ -185,7 +182,6 @@
     .badge-amber { background: var(--amber-bg); color: var(--amber); }
     .badge-blue { background: var(--blue-bg); color: var(--blue); }
 
-    /* Metrik Kutuları */
     .metrics {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -199,7 +195,6 @@
     .metric-label { color: var(--muted); display: block; font-size: 0.7rem; }
     .metric-val { font-weight: 600; font-size: 0.85rem; }
 
-    /* Stop / Hedef veya Skor Çubuğu */
     .levels {
       display: flex;
       justify-content: space-between;
@@ -234,14 +229,23 @@
       border-radius: 999px;
     }
 
-    /* Nedenler */
+    .ai-box {
+      background: rgba(59, 130, 246, 0.1);
+      border-left: 3px solid var(--blue);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      color: #e5e7eb;
+      line-height: 1.45;
+    }
+
     .reasons {
       list-style: none;
       display: flex;
       flex-direction: column;
       gap: 5px;
       font-size: 0.82rem;
-      color: #d1d5db;
+      color: #9ca3af;
     }
 
     .reasons li::before {
@@ -399,6 +403,8 @@
                 <span>🎯 Hedef: <strong>$${item.take_profit}</strong></span>
               </div>
 
+              ${item.ai_comment ? `<div class="ai-box">✨ ${item.ai_comment}</div>` : ""}
+
               <ul class="reasons">
                 ${item.reasons.map(r => `<li>${r}</li>`).join("")}
               </ul>
@@ -458,6 +464,8 @@
                   <span class="metric-val">${item.rsi_weekly}</span>
                 </div>
               </div>
+
+              ${item.ai_comment ? `<div class="ai-box">✨ ${item.ai_comment}</div>` : ""}
 
               <ul class="reasons">
                 ${item.reasons.map(r => `<li>${r}</li>`).join("")}
