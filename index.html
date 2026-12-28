@@ -44,7 +44,7 @@
       gap: 12px;
       padding-bottom: 16px;
       border-bottom: 1px solid var(--card-border);
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     h1 {
@@ -72,6 +72,49 @@
     }
 
     .refresh-btn:hover { border-color: var(--blue); }
+
+    /* VIX Piyasa Havası Barı */
+    .vix-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      margin-bottom: 18px;
+    }
+
+    .vix-low { border-left: 4px solid var(--green); }
+    .vix-normal { border-left: 4px solid var(--blue); }
+    .vix-high { border-left: 4px solid var(--amber); }
+    .vix-extreme { border-left: 4px solid var(--red); }
+
+    .vix-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .vix-num {
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .vix-title {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .vix-advice {
+      font-size: 0.85rem;
+      color: #d1d5db;
+      max-width: 620px;
+    }
 
     .tabs {
       display: grid;
@@ -276,207 +319,9 @@
       </div>
     </header>
 
+    <div id="vixContainer"></div>
+
     <div class="tabs">
       <button id="tabShort" class="tab-btn active" onclick="sekmeDegistir('short')">
         ⚡ Kısa Vade (Al-Sat)
-        <span class="tab-sub">Günlük & Haftalık Swing Fırsatları</span>
-      </button>
-      <button id="tabLong" class="tab-btn" onclick="sekmeDegistir('long')">
-        ❄️ Uzun Vade (Kartopu)
-        <span class="tab-sub">İndirimli Biriktirme & DCA Fırsatları</span>
-      </button>
-    </div>
-
-    <div id="filters" class="filters"></div>
-    <div id="content" class="grid"></div>
-  </div>
-
-  <script>
-    let veri = null;
-    let aktifSekme = "short";
-    let aktifFiltre = "ALL";
-
-    async function veriyiYukle() {
-      const content = document.getElementById("content");
-      try {
-        const res = await fetch("./signals.json?t=" + Date.now());
-        if (!res.ok) throw new Error("signals.json henüz oluşturulmamış.");
-        veri = await res.json();
-        document.getElementById("updatedAt").textContent = "Son güncelleme: " + veri.updated_at;
-        ekraniCiz();
-      } catch (err) {
-        document.getElementById("updatedAt").textContent = "Bağlantı bekleniyor";
-        content.innerHTML = `
-          <div class="empty" style="grid-column: 1 / -1;">
-            <strong>signals.json bulunamadı.</strong><br/><br/>
-            GitHub Actions sekmesinden botu bir kez manuel çalıştırdığında (Run workflow) veriler otomatik olarak burada görünecektir.
-          </div>
-        `;
-      }
-    }
-
-    function sekmeDegistir(sekme) {
-      aktifSekme = sekme;
-      aktifFiltre = "ALL";
-      document.getElementById("tabShort").classList.toggle("active", sekme === "short");
-      document.getElementById("tabLong").classList.toggle("active", sekme === "long");
-      ekraniCiz();
-    }
-
-    function filtreSec(filtre) {
-      aktifFiltre = filtre;
-      ekraniCiz();
-    }
-
-    function filtreleriCiz() {
-      const fDiv = document.getElementById("filters");
-      const secenekler = aktifSekme === "short"
-        ? [
-            { id: "ALL", label: "Tümü" },
-            { id: "AL", label: "🟢 Sadece AL" },
-            { id: "SAT", label: "🔴 Sadece SAT" },
-            { id: "BEKLE", label: "🟡 Bekle" }
-          ]
-        : [
-            { id: "ALL", label: "Tümü" },
-            { id: "GÜÇLÜ FIRSAT", label: "🔥 Güçlü Fırsat" },
-            { id: "KADEMELİ AL (DCA)", label: "❄️ Kademeli Al" },
-            { id: "PAHALI / BEKLE", label: "⏳ Pahalı / Bekle" }
-          ];
-
-      fDiv.innerHTML = secenekler.map(s => `
-        <button class="filter-btn ${aktifFiltre === s.id ? "active" : ""}" onclick="filtreSec('${s.id}')">
-          ${s.label}
-        </button>
-      `).join("");
-    }
-
-    function ekraniCiz() {
-      if (!veri) return;
-      filtreleriCiz();
-      const content = document.getElementById("content");
-
-      if (aktifSekme === "short") {
-        let liste = veri.short_term || [];
-        if (aktifFiltre !== "ALL") liste = liste.filter(x => x.signal === aktifFiltre);
-
-        if (!liste.length) {
-          content.innerHTML = `<div class="empty" style="grid-column: 1 / -1;">Bu filtrede şu an ETF bulunmuyor.</div>`;
-          return;
-        }
-
-        content.innerHTML = liste.map(item => {
-          const badgeClass = item.signal === "AL" ? "badge-green" : item.signal === "SAT" ? "badge-red" : "badge-amber";
-          const chgClass = item.change_pct >= 0 ? "up" : "down";
-          const chgSign = item.change_pct >= 0 ? "+" : "";
-
-          return `
-            <div class="card">
-              <div class="card-top">
-                <div>
-                  <div class="symbol">${item.symbol}</div>
-                  <div class="price-row">
-                    <span class="price">$${item.price}</span>
-                    <span class="chg ${chgClass}">${chgSign}${item.change_pct}%</span>
-                  </div>
-                </div>
-                <span class="badge ${badgeClass}">${item.signal}</span>
-              </div>
-
-              <div class="metrics">
-                <div>
-                  <span class="metric-label">RSI (Günlük)</span>
-                  <span class="metric-val">${item.rsi_daily}</span>
-                </div>
-                <div>
-                  <span class="metric-label">RSI (Haftalık)</span>
-                  <span class="metric-val">${item.rsi_weekly}</span>
-                </div>
-                <div>
-                  <span class="metric-label">Hacim</span>
-                  <span class="metric-val">${item.volume_ratio}x</span>
-                </div>
-              </div>
-
-              <div class="levels">
-                <span>🛑 Stop: <strong>$${item.stop_loss}</strong></span>
-                <span>🎯 Hedef: <strong>$${item.take_profit}</strong></span>
-              </div>
-
-              ${item.ai_comment ? `<div class="ai-box">✨ ${item.ai_comment}</div>` : ""}
-
-              <ul class="reasons">
-                ${item.reasons.map(r => `<li>${r}</li>`).join("")}
-              </ul>
-            </div>
-          `;
-        }).join("");
-
-      } else {
-        let liste = veri.long_term || [];
-        if (aktifFiltre !== "ALL") liste = liste.filter(x => x.action === aktifFiltre);
-
-        if (!liste.length) {
-          content.innerHTML = `<div class="empty" style="grid-column: 1 / -1;">Bu filtrede şu an ETF bulunmuyor.</div>`;
-          return;
-        }
-
-        content.innerHTML = liste.map(item => {
-          const badgeClass = item.action === "GÜÇLÜ FIRSAT" ? "badge-green" : item.action === "KADEMELİ AL (DCA)" ? "badge-blue" : "badge-amber";
-          const barColor = item.opportunity_score >= 8 ? "var(--green)" : item.opportunity_score >= 5 ? "var(--blue)" : "var(--amber)";
-          const chgClass = item.change_pct >= 0 ? "up" : "down";
-          const chgSign = item.change_pct >= 0 ? "+" : "";
-
-          return `
-            <div class="card">
-              <div class="card-top">
-                <div>
-                  <div class="symbol">${item.symbol}</div>
-                  <div class="price-row">
-                    <span class="price">$${item.price}</span>
-                    <span class="chg ${chgClass}">${chgSign}${item.change_pct}%</span>
-                  </div>
-                </div>
-                <span class="badge ${badgeClass}">${item.action}</span>
-              </div>
-
-              <div class="score-wrap">
-                <div class="score-header">
-                  <span>Kartopu Fırsat Skoru</span>
-                  <strong>${item.opportunity_score} / 10</strong>
-                </div>
-                <div class="score-bar">
-                  <div class="score-fill" style="width: ${item.opportunity_score * 10}%; background: ${barColor};"></div>
-                </div>
-              </div>
-
-              <div class="metrics">
-                <div>
-                  <span class="metric-label">52H Zirveden</span>
-                  <span class="metric-val">${item.drawdown_52w_pct}%</span>
-                </div>
-                <div>
-                  <span class="metric-label">EMA200 Fark</span>
-                  <span class="metric-val">${item.ema200_diff_pct > 0 ? "+" : ""}${item.ema200_diff_pct}%</span>
-                </div>
-                <div>
-                  <span class="metric-label">Haftalık RSI</span>
-                  <span class="metric-val">${item.rsi_weekly}</span>
-                </div>
-              </div>
-
-              ${item.ai_comment ? `<div class="ai-box">✨ ${item.ai_comment}</div>` : ""}
-
-              <ul class="reasons">
-                ${item.reasons.map(r => `<li>${r}</li>`).join("")}
-              </ul>
-            </div>
-          `;
-        }).join("");
-      }
-    }
-
-    veriyiYukle();
-  </script>
-</body>
-</html>
+        <span class="tab-sub">Günlük
