@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-28 12:32 UTC",
+  "updated_at": "2026-12-28 12:33 UTC",
   "market_mood": {
-    "vix": 17.27,
-    "change_pct": 16.53,
+    "vix": 17.26,
+    "change_pct": 16.46,
     "status": "Normal Dalgalanma",
     "level": "normal",
     "advice": "Standart piyasa koşulu. Hem kısa vadeli al-sat hem düzenli kademeli alım (DCA) için uygun."
