@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-28 12:24 UTC",
+  "updated_at": "2026-12-28 12:32 UTC",
   "market_mood": {
-    "vix": 17.22,
-    "change_pct": 16.19,
+    "vix": 17.27,
+    "change_pct": 16.53,
     "status": "Normal Dalgalanma",
     "level": "normal",
     "advice": "Standart piyasa koşulu. Hem kısa vadeli al-sat hem düzenli kademeli alım (DCA) için uygun."
@@ -23,7 +23,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Kısa vadede trend zayıf seyrettiği için şu an için acele etmeyip beklemek en güvenli hamle olacaktır. Olası dalgalanmalar al-sat için net bir fırsat sunmuyor."
+      "ai_comment": ""
     },
     {
       "symbol": "QQQ",
@@ -40,7 +40,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Kısa vadeli momentum zayıflığı sürdüğü için teknoloji hisselerinde yeni bir alım için acele edilmemeli ve piyasanın yönü izlenmelidir. Bekle-gör stratejisi bu aşamada riskleri minimize edecektir."
+      "ai_comment": ""
     },
     {
       "symbol": "IWM",
@@ -57,7 +57,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Küçük ölçekli şirketlerde trend henüz netleşmediği için kısa vadede kenarda beklemek en mantıklı tercihtir. Mevcut dalgalanma al-satçılar için net bir fırsat barındırmıyor."
+      "ai_comment": ""
     },
     {
       "symbol": "DIA",
@@ -74,7 +74,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Mevcut görünümde kısa vadeli göstergeler zayıf olduğu için işlem açmak yerine piyasayı izlemek daha doğrudur. Sabırlı kalmak anlık tuzaklardan kaçınmanızı sağlar."
+      "ai_comment": ""
     },
     {
       "symbol": "XLK",
@@ -91,7 +91,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Teknoloji sektöründe kısa vadeli hareketler kararsız olduğundan yeni alım için doğru zaman henüz gelmedi. Bir süre daha kenarda bekleyip net sinyalleri aramak gerekir."
+      "ai_comment": ""
     },
     {
       "symbol": "XLF",
@@ -108,7 +108,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Finans sektöründe kısa vadeli trend henüz güç kazanmadığı için aceleci davranmamak ve beklemek kazançlı çıkmanızı sağlar. Dalgalanmalar şu an için net bir al-sat fırsatı vermiyor."
+      "ai_comment": ""
     },
     {
       "symbol": "XLE",
@@ -125,7 +125,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Enerji tarafında kısa vadeli görünüm zayıf seyrettiğinden şimdilik pozisyon almadan izlemek en iyisidir. Piyasada net bir hareket oluşana kadar sabırlı olunmalıdır."
+      "ai_comment": ""
     },
     {
       "symbol": "XLV",
@@ -142,7 +142,7 @@
         "Kısa vadeli trend yukarı (EMA20 > EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Sağlık sektöründe kısa vadeli trend yukarı yönlü olsa da genel momentum beklemeyi gerektiriyor. Kısa vadeli al-sat için acele etmemekte fayda var."
+      "ai_comment": ""
     },
     {
       "symbol": "SMH",
@@ -159,7 +159,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Yarı iletken hisselerinde kısa vadeli zayıflık devam ettiği için yeni işlemler için acele edilmemelidir. Piyasada yön netleşene kadar beklemek en güvenlisidir."
+      "ai_comment": ""
     },
     {
       "symbol": "GLD",
@@ -176,7 +176,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Altın tarafında kısa vadeli göstergeler zayıf sinyaller verdiği için şu an için temkinli kalınmalıdır. Kısa vadeli dalgalanmalar net bir alım fırsatı sunmuyor."
+      "ai_comment": ""
     },
     {
       "symbol": "TLT",
@@ -193,7 +193,7 @@
         "Kısa vadeli trend yukarı (EMA20 > EMA50)",
         "MACD negatif kesmiş"
       ],
-      "ai_comment": "Tahvillerde kısa vadeli trend yukarı olsa da olumsuz kesişimler nedeniyle temkinli bekleyiş sürmelidir. Şu aşamada acele etmek yerine piyasanın oturması beklenmelidir."
+      "ai_comment": ""
     },
     {
       "symbol": "SOXX",
@@ -210,7 +210,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Çip sektöründe kısa vadeli zayıflık sürdüğü için yeni bir hamle yapmak için erken. Fırsatları kaçırma korkusu yaşamadan bir süre kenarda kalmak daha sağlıklıdır."
+      "ai_comment": ""
     },
     {
       "symbol": "XBI",
@@ -227,7 +227,7 @@
         "Kısa vadeli trend yukarı (EMA20 > EMA50)",
         "MACD negatif kesmiş"
       ],
-      "ai_comment": "Biyoteknoloji tarafında kısa vadeli yön yukarı olsa da teknik baskılar nedeniyle beklemek en doğrusudur. Riskleri yönetmek adına aceleci işlemlerden kaçınılmalıdır."
+      "ai_comment": ""
     }
   ],
   "long_term": [
@@ -245,7 +245,7 @@
         "Zirveden %9.5 geri çekilmiş",
         "200 günlük ortalamanın %1.7 altında (ucuz bölge)"
       ],
-      "ai_comment": "Uluslararası piyasalar şu an dip seviyelere yakın olduğu için uzun vadeli kartopu biriktirmek adına harika bir fırsat sunuyor. Fiyatlar uzun vadeli ortalamaların altında olduğu için oldukça cazip."
+      "ai_comment": ""
     },
     {
       "symbol": "QQQ",
@@ -261,7 +261,7 @@
         "Zirveden %10.6 geri çekilmiş",
         "200 günlük ortalamaya yakın destek bölgesinde"
       ],
-      "ai_comment": "Teknoloji devi hisselerdeki geri çekilme, uzun vadeli biriktirme yapmak isteyenler için kaçırılmayacak güçlü bir fırsat yaratıyor. Fiyatlar gelecekteki büyüme potansiyeline kıyasla oldukça makul seviyelerde."
+      "ai_comment": ""
     },
     {
       "symbol": "VOO",
@@ -277,7 +277,7 @@
         "Zirveden %5.0 aşağıda",
         "200 günlük ortalamaya yakın destek bölgesinde"
       ],
-      "ai_comment": "Piyasanın genel ortalamasını temsil eden bu ETF için şu an kademeli alım yapmak uzun vade adına mantıklı bir stratejidir. Fiyatlar ne aşırı ucuz ne de pahalı, bu yüzden düzenli biriktirmeye uygundur."
+      "ai_comment": ""
     },
     {
       "symbol": "VTI",
@@ -293,7 +293,7 @@
         "Zirveden %4.8 aşağıda",
         "200 günlük ortalamaya yakın destek bölgesinde"
       ],
-      "ai_comment": "Tüm ABD pazarını kapsayan bu fon, mevcut makul fiyat seviyeleriyle uzun vadeli portföyler için kademeli biriktirmeye çok uygundur. Kartopu etkisini başlatmak adına dengeli bir dönemdeyiz."
+      "ai_comment": ""
     },
     {
       "symbol": "SPY",
@@ -309,7 +309,7 @@
         "Zirveden %5.0 aşağıda",
         "200 günlük ortalamaya yakın destek bölgesinde"
       ],
-      "ai_comment": "Ana piyasa endeksi uzun vadeli yatırımcılar için ne ucuz ne de pahalı dengeli bir noktada bulunuyor. Düzenli ve kademeli alımlarla uzun vadeli hedeflere güvenle yürünebilir."
+      "ai_comment": ""
     },
     {
       "symbol": "DIA",
@@ -325,7 +325,7 @@
         "Zirveden %7.1 aşağıda",
         "200 günlük ortalamaya yakın destek bölgesinde"
       ],
-      "ai_comment": "Köklü şirketleri barındıran bu endeks, cazip geri çekilme seviyeleriyle uzun vadeli biriktirme için uygun bir zemin sunuyor. Kademeli alım yaparak portföyü büyütmek mantıklı bir adımdır."
+      "ai_comment": ""
     },
     {
       "symbol": "SCHD",
@@ -340,7 +340,7 @@
       "reasons": [
         "52 haftalık zirvesine çok yakın"
       ],
-      "ai_comment": "Temettü odaklı bu fon şu an kendi ortalamalarına göre oldukça primli ve pahalı seviyelerde işlem görüyor. Bu nedenle yüklü alım yapmak yerine fiyatların sakinleşmesini beklemek daha akıllıca olur."
+      "ai_comment": ""
     },
     {
       "symbol": "VIG",
@@ -355,7 +355,7 @@
       "reasons": [
         "52 haftalık zirvesine çok yakın"
       ],
-      "ai_comment": "Temettüsünü artıran şirketlerden oluşan bu sepet şu an biraz pahalılaştığı için acele edilmemelidir. Uzun vadeli kartopu için daha uygun fiyatlı düzeltmeleri beklemek daha kazançlı olacaktır."
+      "ai_comment": ""
     }
   ]
 }
