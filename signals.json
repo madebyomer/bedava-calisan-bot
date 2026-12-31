@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-31 18:08 UTC",
+  "updated_at": "2026-12-31 19:17 UTC",
   "market_mood": {
-    "vix": 19.3,
-    "change_pct": 14.74,
+    "vix": 18.63,
+    "change_pct": 10.76,
     "status": "Normal Dalgalanma",
     "level": "normal",
     "advice": "Standart piyasa koşulu. Hem kısa vadeli al-sat hem düzenli kademeli alım (DCA) için uygun."
@@ -10,355 +10,355 @@
   "short_term": [
     {
       "symbol": "SPY",
-      "price": 720.03,
-      "change_pct": -1.31,
+      "price": 721.14,
+      "change_pct": -1.16,
       "signal": "BEKLE",
       "score": 0,
-      "rsi_daily": 46.6,
-      "rsi_weekly": 46.6,
-      "volume_ratio": 0.43,
-      "stop_loss": 704.79,
-      "take_profit": 745.44,
+      "rsi_daily": 47.1,
+      "rsi_weekly": 46.8,
+      "volume_ratio": 0.52,
+      "stop_loss": 705.9,
+      "take_profit": 746.55,
       "reasons": [
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Kısa vadede trend zayıf seyrettiği için şu an alım yapmak yerine biraz beklemek daha sağlıklı olacaktır. Olası dalgalanmalardan kaçınmak adına acele etmeyip piyasanın netleşmesini izlemelisiniz."
+      "ai_comment": "Kısa vadede trend zayıf seyrettiği için şu an için temkinli kalıp beklemek en doğrusu olacaktır. Yüksek dalgalanma ortamında yeni alım yapmak yerine piyasanın yönünü netleştirmesini izlemelisiniz."
     },
     {
       "symbol": "QQQ",
-      "price": 658.51,
-      "change_pct": -1.66,
+      "price": 660.0,
+      "change_pct": -1.44,
       "signal": "BEKLE",
       "score": 0,
-      "rsi_daily": 47.7,
-      "rsi_weekly": 46.0,
-      "volume_ratio": 0.5,
-      "stop_loss": 638.77,
-      "take_profit": 691.41,
+      "rsi_daily": 48.3,
+      "rsi_weekly": 46.3,
+      "volume_ratio": 0.57,
+      "stop_loss": 640.26,
+      "take_profit": 692.9,
       "reasons": [
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Teknoloji tarafındaki kısa vadeli yorgunluk nedeniyle şu an için yeni pozisyon açmak riskli olabilir. Fiyatların biraz daha dengelenmesini beklemek kısa vadede sizi koruyacaktır."
+      "ai_comment": "Kısa vadede zayıflayan trend nedeniyle acele etmeyip kenarda beklemek daha güvenli bir hamle olacaktır. Teknoloji hisselerindeki bu dalgalı süreçte doğru anı kollamak kazancınızı koruyacaktır."
     },
     {
       "symbol": "IWM",
-      "price": 258.48,
-      "change_pct": -1.51,
+      "price": 259.11,
+      "change_pct": -1.27,
       "signal": "BEKLE",
       "score": -1,
-      "rsi_daily": 37.7,
-      "rsi_weekly": 40.6,
-      "volume_ratio": 0.51,
-      "stop_loss": 252.86,
-      "take_profit": 267.85,
+      "rsi_daily": 38.3,
+      "rsi_weekly": 40.9,
+      "volume_ratio": 0.66,
+      "stop_loss": 253.49,
+      "take_profit": 268.48,
       "reasons": [
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD negatif kesmiş"
       ],
-      "ai_comment": "Küçük ölçekli şirketlerde momentum aşağı yönlü olduğu için kısa vadede aceleci davranmamak gerekiyor. Göstergeler henüz net bir alım fırsatı sunmuyor, bu yüzden izlemede kalın."
+      "ai_comment": "Küçük ölçekli şirketlerde momentum zayıfladığı ve aşağı yönlü baskı sürdüğü için kısa vadede uzak durmakta fayda var. Net bir dönüş sinyali gelene kadar bu cephede sadece izlemede kalmalısınız."
     },
     {
       "symbol": "DIA",
-      "price": 492.3,
-      "change_pct": -1.3,
+      "price": 493.2,
+      "change_pct": -1.12,
       "signal": "BEKLE",
       "score": 1,
-      "rsi_daily": 43.4,
-      "rsi_weekly": 44.4,
-      "volume_ratio": 0.36,
-      "stop_loss": 483.8,
-      "take_profit": 506.46,
+      "rsi_daily": 44.1,
+      "rsi_weekly": 44.8,
+      "volume_ratio": 0.42,
+      "stop_loss": 484.7,
+      "take_profit": 507.36,
       "reasons": [
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Endeksteki kısa vadeli zayıflama devam ederken temkinli kalmakta fayda var. Al-sat için uygun bir sinyal yok, bu yüzden sabırla beklemek en iyisidir."
+      "ai_comment": "Mevcut zayıf kısa vadeli görünüm ve yön arayışındaki piyasa yapısı nedeniyle şu aşamada işlem açmaktan kaçınmalısınız. Endeksteki sakinliğin bozulmasını beklemek en sağlıklı adım olacaktır."
     },
     {
       "symbol": "XLK",
-      "price": 162.17,
-      "change_pct": -1.86,
+      "price": 162.43,
+      "change_pct": -1.71,
       "signal": "BEKLE",
       "score": 1,
-      "rsi_daily": 47.2,
-      "rsi_weekly": 44.4,
-      "volume_ratio": 0.29,
-      "stop_loss": 156.15,
-      "take_profit": 172.2,
+      "rsi_daily": 47.5,
+      "rsi_weekly": 44.6,
+      "volume_ratio": 0.35,
+      "stop_loss": 156.41,
+      "take_profit": 172.46,
       "reasons": [
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Teknoloji sektöründe kısa vadeli trend henüz güç kazanmadığı için işlem açmak için erken. Piyasayı bir süre uzaktan izlemek sürpriz riskleri azaltacaktır."
+      "ai_comment": "Teknoloji sektöründeki kısa vadeli yorgunluk ve zayıf trend nedeniyle bu aralar alım yapmak riskli olabilir. Bir süre daha kenarda bekleyerek rüzgarın arkanıza alacağı seviyeleri sabırla beklemelisiniz."
     },
     {
       "symbol": "XLF",
-      "price": 54.78,
-      "change_pct": -1.17,
+      "price": 54.83,
+      "change_pct": -1.08,
       "signal": "BEKLE",
       "score": 0,
-      "rsi_daily": 45.1,
-      "rsi_weekly": 48.7,
-      "volume_ratio": 0.25,
-      "stop_loss": 53.83,
-      "take_profit": 56.36,
+      "rsi_daily": 45.4,
+      "rsi_weekly": 48.8,
+      "volume_ratio": 0.33,
+      "stop_loss": 53.88,
+      "take_profit": 56.41,
       "reasons": [
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Finans hisselerinde kısa vadeli ivme kaybı sürdüğü için şu an için kenarda durmakta yarar var. Yeni bir fırsat doğana kadar sabırlı olmalısınız."
+      "ai_comment": "Finans sektöründe kısa vadeli göstergeler güç kaybetmeye devam ederken şu an için yeni pozisyon açmak uygun değildir. Piyasada suların durulmasını beklemek riskleri minimuma indirecektir."
     },
     {
       "symbol": "XLE",
-      "price": 62.51,
-      "change_pct": -0.26,
+      "price": 62.6,
+      "change_pct": -0.1,
       "signal": "BEKLE",
       "score": 0,
-      "rsi_daily": 55.8,
-      "rsi_weekly": 52.8,
-      "volume_ratio": 0.43,
-      "stop_loss": 60.79,
-      "take_profit": 65.38,
+      "rsi_daily": 56.3,
+      "rsi_weekly": 53.0,
+      "volume_ratio": 0.49,
+      "stop_loss": 60.88,
+      "take_profit": 65.47,
       "reasons": [
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Enerji tarafında göstergeler karışık sinyaller verdiği için kısa vadede acele edilmemeli. Net bir yön oluşana kadar beklemek en doğrusudur."
+      "ai_comment": "Enerji tarafında kısa vadeli hareketler kararsız bir seyir izlediği için şu aşamada acele karar vermemelisiniz. Fiyatların daha net bir trend oluşturmasını beklemek sizin için daha avantajlı olacaktır."
     },
     {
       "symbol": "XLV",
-      "price": 179.08,
-      "change_pct": -0.9,
+      "price": 179.3,
+      "change_pct": -0.77,
       "signal": "BEKLE",
       "score": 2,
-      "rsi_daily": 46.8,
-      "rsi_weekly": 56.7,
-      "volume_ratio": 0.33,
-      "stop_loss": 175.69,
-      "take_profit": 184.73,
+      "rsi_daily": 47.4,
+      "rsi_weekly": 57.0,
+      "volume_ratio": 0.38,
+      "stop_loss": 175.91,
+      "take_profit": 184.95,
       "reasons": [
         "Kısa vadeli trend yukarı (EMA20 > EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Sağlık sektörü kısa vadeli trend olarak dirençli duruyor ancak yine de temkinli olmakta fayda var. Güvenli bir al-sat fırsatı için sinyallerin netleşmesini bekleyin."
+      "ai_comment": "Sağlık sektöründe kısa vadeli trend yukarı yönlü olsa da genel konjonktür nedeniyle şu an için temkinli duruşu bozmamalısınız. Fırsatları kaçırmamak adına kademeli takipte kalmak yeterlidir."
     },
     {
       "symbol": "SMH",
-      "price": 428.63,
-      "change_pct": -1.95,
+      "price": 428.49,
+      "change_pct": -1.98,
       "signal": "BEKLE",
       "score": 1,
-      "rsi_daily": 43.7,
+      "rsi_daily": 43.6,
       "rsi_weekly": 40.4,
-      "volume_ratio": 0.38,
-      "stop_loss": 402.54,
-      "take_profit": 472.11,
+      "volume_ratio": 0.45,
+      "stop_loss": 402.4,
+      "take_profit": 471.97,
       "reasons": [
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Yarı iletken tarafında kısa vadeli zayıflık sürdüğü için aceleci alımlar zarar yazabilir. Piyasaya girmek için daha net dönüş sinyalleri beklenmelidir."
+      "ai_comment": "Yarı iletken çip hisselerindeki kısa vadeli zayıflık ve belirsizlik ortamı yeni hamleler için henüz erken olduğunu gösteriyor. Güçlü bir destek bulmadan bu piyasaya girmek riskli olabilir."
     },
     {
       "symbol": "GLD",
-      "price": 327.83,
+      "price": 327.84,
       "change_pct": 1.74,
       "signal": "BEKLE",
       "score": -1,
       "rsi_daily": 41.7,
       "rsi_weekly": 35.3,
-      "volume_ratio": 0.47,
-      "stop_loss": 320.14,
-      "take_profit": 340.65,
+      "volume_ratio": 0.55,
+      "stop_loss": 320.15,
+      "take_profit": 340.66,
       "reasons": [
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD negatif kesmiş"
       ],
-      "ai_comment": "Altın tarafında kısa vadeli baskı devam ediyor ve momentum zayıf görünüyor. Kısa vadeli al-sat için uygun bir zemin henüz oluşmadı."
+      "ai_comment": "Altın tarafında kısa vadeli momentumun düşmesi ve satış baskısı kısa vadeli al-satçıları bir süre kenarda tutmalıdır. Daha net bir dip sinyali oluşana kadar sabırla beklemek gerekir."
     },
     {
       "symbol": "TLT",
-      "price": 78.0,
-      "change_pct": -1.47,
+      "price": 77.95,
+      "change_pct": -1.54,
       "signal": "BEKLE",
       "score": 2,
-      "rsi_daily": 30.5,
-      "rsi_weekly": 40.9,
-      "volume_ratio": 0.95,
-      "stop_loss": 77.16,
-      "take_profit": 79.4,
+      "rsi_daily": 30.2,
+      "rsi_weekly": 40.8,
+      "volume_ratio": 1.12,
+      "stop_loss": 77.11,
+      "take_profit": 79.36,
       "reasons": [
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
-        "Günlük RSI aşırı satımda (30.5)",
+        "Günlük RSI aşırı satımda (30.2)",
         "MACD negatif kesmiş",
         "Bollinger alt bandına temas etti"
       ],
-      "ai_comment": "Tahvil cephesinde aşırı satım bölgesi ve dip sinyalleri dikkat çekse de trend henüz zayıf. Kısa vadede tepki alımı gelebilir ancak risk yönetimine dikkat edilmelidir."
+      "ai_comment": "Tahvil cephesinde aşırı satım bölgelerine gerileme yaşansa da kısa vadeli düşüş trendi hala devam etmektedir. Agresif alımlar yerine piyasanın taban oluşturma sürecini tamamlamasını izlemelisiniz."
     },
     {
       "symbol": "SOXX",
-      "price": 134.73,
-      "change_pct": -2.24,
+      "price": 134.72,
+      "change_pct": -2.25,
       "signal": "BEKLE",
       "score": 1,
       "rsi_daily": 44.6,
       "rsi_weekly": 42.4,
-      "volume_ratio": 0.32,
-      "stop_loss": 125.74,
-      "take_profit": 149.71,
+      "volume_ratio": 0.37,
+      "stop_loss": 125.73,
+      "take_profit": 149.7,
       "reasons": [
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Çip sektörü kısa vadede yatay ve zayıf bir seyir izliyor. Yeni bir hamle yapmak için acele etmeyip beklemek daha güvenlidir."
+      "ai_comment": "Çip ve teknoloji donanım odaklı bu fon kısa vadede güç toplama aşamasında olduğu için şimdilik bekle-gör politikasını izlemelisiniz. Aceleci davranmak yerine güvenli sinyalleri beklemek kazandırır."
     },
     {
       "symbol": "XBI",
-      "price": 150.77,
-      "change_pct": -1.22,
+      "price": 151.23,
+      "change_pct": -0.92,
       "signal": "BEKLE",
       "score": 0,
-      "rsi_daily": 40.1,
-      "rsi_weekly": 49.6,
-      "volume_ratio": 0.44,
-      "stop_loss": 146.18,
-      "take_profit": 158.42,
+      "rsi_daily": 40.8,
+      "rsi_weekly": 49.9,
+      "volume_ratio": 0.5,
+      "stop_loss": 146.62,
+      "take_profit": 158.92,
       "reasons": [
         "Kısa vadeli trend yukarı (EMA20 > EMA50)",
         "MACD negatif kesmiş"
       ],
-      "ai_comment": "Biyoteknoloji hisselerinde kısa vadeli yön yukarı olsa da momentum zayıflamış durumda. Temkinli kalıp piyasanın net bir karar vermesini beklemek gerekir."
+      "ai_comment": "Biyoteknoloji hisselerinde trend yukarı yönlü görünse de teknik olarak kısa vadede bazı kararsızlıklar yaşanmaktadır. Risk yönetimi adına bu aşamada acele etmeyip piyasanın netleşmesini izlemelisiniz."
     }
   ],
   "long_term": [
     {
       "symbol": "QQQ",
-      "price": 658.51,
-      "change_pct": -1.66,
+      "price": 660.0,
+      "change_pct": -1.44,
       "action": "GÜÇLÜ FIRSAT",
       "opportunity_score": 9,
-      "drawdown_52w_pct": -13.53,
-      "ema200": 675.05,
-      "ema200_diff_pct": -2.45,
-      "rsi_weekly": 46.0,
+      "drawdown_52w_pct": -13.33,
+      "ema200": 675.06,
+      "ema200_diff_pct": -2.23,
+      "rsi_weekly": 46.3,
       "reasons": [
-        "Zirveden %13.5 geri çekilmiş",
-        "200 günlük ortalamanın %2.4 altında (ucuz bölge)"
+        "Zirveden %13.3 geri çekilmiş",
+        "200 günlük ortalamanın %2.2 altında (ucuz bölge)"
       ],
-      "ai_comment": "Teknoloji ağırlıklı bu sepet, yaşadığı geri çekilme ile uzun vadeli yatırımcı için oldukça cazip bir ucuzluk sunuyor. Kartopu etkisiyle birikim yapmak adına bu seviyeler harika bir fırsat barındırıyor."
+      "ai_comment": "Tarihsel zirvesinden oldukça geride ve uzun vadeli ortalamasının altında olması bu fonu geleceğe yatırım için inanılmaz ucuz hale getiriyor. Kartopu etkisini başlatmak ve biriktirmek için elinize geçen bu harika fırsatı kaçırmayın."
     },
     {
       "symbol": "DIA",
-      "price": 492.3,
-      "change_pct": -1.3,
+      "price": 493.2,
+      "change_pct": -1.12,
       "action": "GÜÇLÜ FIRSAT",
       "opportunity_score": 9,
-      "drawdown_52w_pct": -9.35,
-      "ema200": 502.28,
-      "ema200_diff_pct": -1.99,
-      "rsi_weekly": 44.4,
+      "drawdown_52w_pct": -9.18,
+      "ema200": 502.29,
+      "ema200_diff_pct": -1.81,
+      "rsi_weekly": 44.8,
       "reasons": [
-        "Zirveden %9.3 geri çekilmiş",
-        "200 günlük ortalamanın %2.0 altında (ucuz bölge)"
+        "Zirveden %9.2 geri çekilmiş",
+        "200 günlük ortalamanın %1.8 altında (ucuz bölge)"
       ],
-      "ai_comment": "Köklü şirketlerin yer aldığı bu fon, mevcut geri çekilme ile uzun vadeli yatırımcısına ucuz ve avantajlı bir kapı aralıyor. Düzenli alımlar için fiyatlar oldukça makul seviyelerde."
+      "ai_comment": "Köklü şirketlerin oluşturduğu bu endeks, yaşadığı düşüşle birlikte uzun vadeli yatırımcıya oldukça cazip ve ucuz bir maliyet sunuyor. Düzenli birikim yaparak geleceğe güçlü bir yatırım temeli atabilirsiniz."
     },
     {
       "symbol": "VXUS",
-      "price": 77.06,
-      "change_pct": -0.66,
+      "price": 77.18,
+      "change_pct": -0.51,
       "action": "GÜÇLÜ FIRSAT",
       "opportunity_score": 9,
-      "drawdown_52w_pct": -11.16,
+      "drawdown_52w_pct": -11.02,
       "ema200": 79.78,
-      "ema200_diff_pct": -3.41,
-      "rsi_weekly": 42.7,
+      "ema200_diff_pct": -3.26,
+      "rsi_weekly": 43.0,
       "reasons": [
-        "Zirveden %11.2 geri çekilmiş",
-        "200 günlük ortalamanın %3.4 altında (ucuz bölge)"
+        "Zirveden %11.0 geri çekilmiş",
+        "200 günlük ortalamanın %3.3 altında (ucuz bölge)"
       ],
-      "ai_comment": "Küresel çeşitlilik sunan bu fon, gördüğü düşüşle uzun vadeli portföyler için ucuz ve kaçırılmayacak bir fırsat sunuyor. Geleceğe yatırım yapmak adına bu fiyatlardan biriktirmek mantıklı bir hamledir."
+      "ai_comment": "Amerika dışı global pazarlardaki bu derin iskonto ve cazip fiyatlar uzun vadeli portföy çeşitlendirmesi için kaçırılmayacak bir fırsattır. Kartopu stratejisiyle azar azar toplayarak gelecekte meyvesini alabilirsiniz."
     },
     {
       "symbol": "VOO",
-      "price": 662.01,
-      "change_pct": -1.32,
+      "price": 662.99,
+      "change_pct": -1.17,
       "action": "GÜÇLÜ FIRSAT",
       "opportunity_score": 8,
-      "drawdown_52w_pct": -7.58,
-      "ema200": 668.91,
-      "ema200_diff_pct": -1.03,
-      "rsi_weekly": 46.5,
+      "drawdown_52w_pct": -7.44,
+      "ema200": 668.92,
+      "ema200_diff_pct": -0.89,
+      "rsi_weekly": 46.8,
       "reasons": [
-        "Zirveden %7.6 aşağıda",
-        "200 günlük ortalamanın %1.0 altında (ucuz bölge)"
+        "Zirveden %7.4 aşağıda",
+        "200 günlük ortalamanın %0.9 altında (ucuz bölge)"
       ],
-      "ai_comment": "Piyasaya paralel giden bu temel fon, makul geri çekilmesiyle uzun vadeli birikim için gayet cazip durumda. Kartopu stratejisiyle düzenli biriktirmek isteyenler için fiyatlar oldukça uygun."
+      "ai_comment": "Piyasanın genelindeki bu sağlıklı geri çekilme, Amerikan ekonomisinin devlerine çok daha ucuz fiyatlarla ortak olma şansı tanıyor. Uzun vadeli birikim yolculuğunuzda bu seviyeler büyük bir avantaj sunmaktadır."
     },
     {
       "symbol": "VTI",
-      "price": 354.67,
-      "change_pct": -1.35,
+      "price": 355.23,
+      "change_pct": -1.19,
       "action": "GÜÇLÜ FIRSAT",
       "opportunity_score": 8,
-      "drawdown_52w_pct": -7.39,
-      "ema200": 358.49,
-      "ema200_diff_pct": -1.07,
-      "rsi_weekly": 46.5,
+      "drawdown_52w_pct": -7.24,
+      "ema200": 358.5,
+      "ema200_diff_pct": -0.91,
+      "rsi_weekly": 46.7,
       "reasons": [
-        "Zirveden %7.4 aşağıda",
-        "200 günlük ortalamanın %1.1 altında (ucuz bölge)"
+        "Zirveden %7.2 aşağıda",
+        "200 günlük ortalamanın %0.9 altında (ucuz bölge)"
       ],
-      "ai_comment": "Tüm ABD porsiyonunu kapsayan bu geniş fon, yaşanan düşüşle beraber uzun vadeli yatırımcıya ucuz fiyatlar sunuyor. Uzun vadeli birikim planı için bu seviyeler güvenle değerlendirilebilir."
+      "ai_comment": "Tüm Amerikan borsasını kapsayan bu geniş sepet, mevcut cazip fiyatıyla uzun vadeli yatırımcılara büyük bir değer sunuyor. Kartopu gibi büyüyen bir portföy kurmak için bu ucuz dönemi mutlaka değerlendirmelisiniz."
     },
     {
       "symbol": "SPY",
-      "price": 720.03,
-      "change_pct": -1.31,
+      "price": 721.14,
+      "change_pct": -1.16,
       "action": "GÜÇLÜ FIRSAT",
       "opportunity_score": 8,
-      "drawdown_52w_pct": -7.58,
-      "ema200": 727.64,
-      "ema200_diff_pct": -1.04,
-      "rsi_weekly": 46.6,
+      "drawdown_52w_pct": -7.44,
+      "ema200": 727.65,
+      "ema200_diff_pct": -0.89,
+      "rsi_weekly": 46.8,
       "reasons": [
-        "Zirveden %7.6 aşağıda",
-        "200 günlük ortalamanın %1.0 altında (ucuz bölge)"
+        "Zirveden %7.4 aşağıda",
+        "200 günlük ortalamanın %0.9 altında (ucuz bölge)"
       ],
-      "ai_comment": "Piyasanın kalbi niteliğindeki bu fon, indirimli sayılacak seviyeleriyle uzun vadeli yatırımcıya göz kırpıyor. Kartopu büyümesini başlatmak için şu anki fiyatlar oldukça makul."
+      "ai_comment": "S&P 500'ün sunduğu bu makul geri çekilme fiyatı, uzun vadeli biriktirme planları yapanlar için son derece cazip bir noktadadır. Düzenli alımlarla sermayenizi zaman içinde güvenle büyütebilirsiniz."
     },
     {
       "symbol": "VIG",
-      "price": 240.19,
-      "change_pct": -1.26,
+      "price": 240.57,
+      "change_pct": -1.1,
       "action": "KADEMELİ AL (DCA)",
       "opportunity_score": 7,
-      "drawdown_52w_pct": -4.92,
+      "drawdown_52w_pct": -4.77,
       "ema200": 234.76,
-      "ema200_diff_pct": 2.32,
-      "rsi_weekly": 51.6,
+      "ema200_diff_pct": 2.48,
+      "rsi_weekly": 51.9,
       "reasons": [
-        "Zirveden %4.9 aşağıda",
+        "Zirveden %4.8 aşağıda",
         "200 günlük ortalamaya yakın destek bölgesinde"
       ],
-      "ai_comment": "Temettü odaklı bu fon, hafif primli seyrine rağmen uzun vadeli düzenli alımlar için hâlâ değerlendirilebilir. Kademeli bir şekilde biriktirerek portföye dahil etmek güvenli bir yoldur."
+      "ai_comment": "Temettü ödeyen kaliteli şirketlerden oluşan bu fon, makul fiyat seviyeleriyle uzun vadeli yatırımcıya güven veriyor. Dalgalanmalardan etkilenmemek için bu dönemi kademeli alımlarla değerlendirebilirsiniz."
     },
     {
       "symbol": "SCHD",
-      "price": 34.39,
-      "change_pct": -0.92,
+      "price": 34.46,
+      "change_pct": -0.72,
       "action": "KADEMELİ AL (DCA)",
       "opportunity_score": 6,
-      "drawdown_52w_pct": -4.72,
+      "drawdown_52w_pct": -4.53,
       "ema200": 32.73,
-      "ema200_diff_pct": 5.09,
-      "rsi_weekly": 56.1,
+      "ema200_diff_pct": 5.3,
+      "rsi_weekly": 54.6,
       "reasons": [
-        "Zirveden %4.7 aşağıda"
+        "Zirveden %4.5 aşağıda"
       ],
-      "ai_comment": "Güçlü temettü ödeyen şirketlerin fonu, hafif yüksek fiyatlanmış olsa da DCA ile biriktirmeye uygundur. Uzun vadeli kartopu etkisi için kademeli alımlarla yola devam edilebilir."
+      "ai_comment": "Güçlü temettü ödemleriyle bilinen bu fon, makul değerlemesi sayesinde uzun vadeli birikimciler için sağlam bir limandır. Kademeli alım stratejisiyle portföyünüzü sakin ve istikrarlı bir şekilde büyütebilirsiniz."
     }
   ]
 }
