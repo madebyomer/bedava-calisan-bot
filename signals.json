@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01 17:11 UTC",
+  "updated_at": "2027-01-01 18:00 UTC",
   "market_mood": {
     "vix": 17.69,
     "change_pct": 5.17,
@@ -23,7 +23,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Kısa vadede trend zayıf olduğu için alım için acele etmeyip beklemek en güvenlisidir. Uzun vadeli birikim için ise fiyatlar fena değil ancak acele etmeden kademeli hareket edilebilir."
+      "ai_comment": "Kısa vadeli görünümümüz şu an biraz yavaş seyrettiği için alım için acele etmemenizi ve piyasayı izlemenizi öneririm. Yüksek seviyelerden kaçınarak bu bekleme sürecini fırsat kollamak için değerlendirebilirsiniz."
     },
     {
       "symbol": "QQQ",
@@ -40,7 +40,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Kısa vadede yukarı yönlü ivme kaybolduğu için bir süre kenarda beklemek kazançlı olabilir. Teknoloji odaklı bu sepet uzun vadeli kartopu etkisi için cazip seviyelere geriliyor."
+      "ai_comment": "Teknoloji tarafında kısa vadeli ivme yavaşladığından şu an için kenarda beklemek en mantıklı hamle olacaktır. Fiyatlar henüz net bir dip oluşturmadığı için aceleci davranmamakta fayda var."
     },
     {
       "symbol": "IWM",
@@ -57,7 +57,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Kısa vadede zayıf seyreden küçük ölçekli şirketler şu an için net bir al-sat fırsatı sunmuyor. Uzun vadeciler için ise düşüşler yavaş yavaş toplama fırsatı yaratıyor."
+      "ai_comment": "Küçük ölçekli şirketlerde trend zayıf seyrettiği için kısa vadede temkinli kalıp beklemede kalmalısınız. Fiyatlar cazip seviyelere yaklaşsa da net bir dönüş sinyali henüz alınmadı."
     },
     {
       "symbol": "DIA",
@@ -74,7 +74,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Kısa vadeli grafiklerde belirsizlik hakim olduğundan yeni işlem açmak için erken davranmamalısınız. Sağlam şirketlerden oluşan bu yapı, uzun vadeli biriktirme için oldukça makul fiyatlarda."
+      "ai_comment": "Köklü şirketlerin ağırlıkta olduğu bu fonda kısa vadede yatay bir seyir hakim olduğu için bekleme stratejisi izlenmelidir. Ani hareketlerden kaçınarak piyasanın yönünü netleştirmesini beklemek daha güvenlidir."
     },
     {
       "symbol": "XLK",
@@ -91,7 +91,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Teknoloji sektöründe kısa vadeli yorgunluk görüldüğünden temkinli kalmakta fayda var. Uzun vadeli yatırımcılar için bu düzeltmeler kademeli alım adına güzel birer fırsat sunuyor."
+      "ai_comment": "Teknoloji sektöründe kısa vadeli trend zayıflığı sürdüğü için şu an yeni bir alım yapmak riskli olabilir. Bir süre kenarda bekleyip fiyatların oturmasını izlemek en doğrusu olacaktır."
     },
     {
       "symbol": "XLF",
@@ -108,7 +108,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Finans sektöründe kısa vadede net bir yön olmadığından izlemede kalmak en iyisidir. Uzun vadeli portföy büyütmek isteyenler için mevcut fiyatlar değerlendirilebilir seviyelerde."
+      "ai_comment": "Finans sektöründe kısa vadeli hareketler durgun olduğu için şu aşamada sadece izlemede kalmalısınız. Ani fiyat dalgalanmalarına karşı temkinli duruşunuzu bir süre daha korumanız iyi olacaktır."
     },
     {
       "symbol": "XLE",
@@ -125,7 +125,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Enerji tarafında kısa vadeli görünüm kararsız olduğu için yeni alımlar için piyasayı izlemelisiniz. Uzun vadeli sepetler için fiyatlar şu an ne çok ucuz ne de aşırı pahalı."
+      "ai_comment": "Enerji hisselerinde kısa vadeli zayıflık devam etmesine rağmen fiyatlar nispeten dirençli duruyor. Ancak net bir fırsat doğana kadar acele etmeyip beklemede kalmanız faydalı olacaktır."
     },
     {
       "symbol": "XLV",
@@ -142,7 +142,7 @@
         "Kısa vadeli trend yukarı (EMA20 > EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Sağlık sektöründe kısa vadeli trend pozitif görünse de temkinli duruşu korumak mantıklıdır. Uzun vadeli biriktirme stratejisi için güvenli bir liman arayanlara uygun fırsatlar veriyor."
+      "ai_comment": "Sağlık sektöründe kısa vadeli trend yukarı yönlü olsa da mevcut durumda temkinli bekleyişi sürdürmek en iyisidir. Ani bir hamle yapmadan önce trendin biraz daha güçlenmesini izleyebilirsiniz."
     },
     {
       "symbol": "SMH",
@@ -159,7 +159,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Çip hisselerinde kısa vadeli zayıflık sürerken anlık hamleler yapmaktan kaçınmalısınız. Uzun vadeli büyüme hedefi olanlar için bu düşüşler kademeli biriktirme şansı tanıyor."
+      "ai_comment": "Yarı iletken çip sektöründe kısa vadeli zayıflık sürdüğü için şu an için pozisyon açmaktan kaçınmalısınız. Fiyatlar sıkışık seyrettiğinden kenarda kalıp fırsat kollamak daha sağlıklıdır."
     },
     {
       "symbol": "GLD",
@@ -176,7 +176,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD negatif kesmiş"
       ],
-      "ai_comment": "Kısa vadede satış baskısı altında olan altın için aceleci alımlar risk yaratabilir. Uzun vadeli güvenli varlık birikimi için gerilemeler fırsat olarak değerlendirilebilir."
+      "ai_comment": "Altın tarafında kısa vadeli zayıflama ve satıcılı seyir görüldüğü için hemen alım yapmak yerine izlemelisiniz. Destek seviyelerinin çalışıp çalışmayacağını görmek için bir süre beklemek gerekir."
     },
     {
       "symbol": "TLT",
@@ -196,7 +196,7 @@
         "Bollinger alt bandına temas etti",
         "Hacim ortalamanın 1.7x üzerinde"
       ],
-      "ai_comment": "Aşırı satım bölgesine gelen tahvillerde kısa vadeli tepki ihtimali artsa da riskler devam ediyor. Uzun vadeli sabit getirili birikim yapmak isteyenler için fiyatlar epey cazip hale geldi."
+      "ai_comment": "Tahvil cephesinde aşırı satım bölgesi ve yüksek hacim dikkat çekerken kısa vadede temkinli bir bekleyiş sürüyor. Düşüş derinleştiği için acele etmeden piyasanın sakinleşmesini beklemelisiniz."
     },
     {
       "symbol": "SOXX",
@@ -213,7 +213,7 @@
         "Kısa vadeli trend zayıf (EMA20 < EMA50)",
         "MACD pozitif bölgede"
       ],
-      "ai_comment": "Yarı iletkenlerde kısa vadeli trend zayıf seyrettiğinden piyasanın sakinleşmesini beklemelisiniz. Uzun vadeli kartopu yatırımı için bu seviyeler kademeli alıma uygundur."
+      "ai_comment": "Çip fonunda kısa vadeli zayıf görünüm devam ettiği için şu aşamada alım yapmak için doğru zaman değil. Fiyatların dengelenmesini bekleyerek riskleri minimumda tutabilirsiniz."
     },
     {
       "symbol": "XBI",
@@ -230,7 +230,7 @@
         "Kısa vadeli trend yukarı (EMA20 > EMA50)",
         "MACD negatif kesmiş"
       ],
-      "ai_comment": "Biyoteknoloji tarafında kısa vadeli dalgalanmalar yüksek olduğu için temkinli yaklaşmalısınız. Uzun vadeli yüksek riskli sepetler için mevcut fiyatlar sabırlı yatırımcıya hitap ediyor."
+      "ai_comment": "Biyoteknoloji tarafında kısa vadeli yukarı trend olsa da kar satışları görüldüğü için beklemede kalmalısınız. Net bir alım sinyali oluşana kadar sabırlı bir duruş sergilemek önemlidir."
     }
   ],
   "long_term": [
@@ -248,7 +248,7 @@
         "Zirveden %13.0 geri çekilmiş",
         "200 günlük ortalamanın %1.9 altında (ucuz bölge)"
       ],
-      "ai_comment": "Uzun vadeli teknoloji yatırımları için bu düşüşler kaçırılmayacak güçlü bir fırsattır. Fiyatlar uzun vadeli ortalamasına göre oldukça cazip ve biriktirmeye uygundur."
+      "ai_comment": "Teknoloji odaklı bu dev fon uzun vadeli kartopu biriktirmek için tarihi zirvesinden oldukça aşağıda ve çok ucuz seviyelerdedir. Geleceğe yatırım yapmak ve uzun vadeli sermaye büyütmek için bu düşüşler kaçırılmayacak fırsatlar sunuyor."
     },
     {
       "symbol": "DIA",
@@ -264,7 +264,7 @@
         "Zirveden %9.0 geri çekilmiş",
         "200 günlük ortalamanın %1.6 altında (ucuz bölge)"
       ],
-      "ai_comment": "Köklü şirketlerden oluşan bu endeks, uzun vadeli kartopu yatırımı için çok uygun bir seviyededir. Düşüşler uzun vadeli yatırımcıya ucuz mal toplama şansı veriyor."
+      "ai_comment": "Köklü ve güven veren şirketleri barındıran bu endeks uzun vadeli biriktirme için oldukça cazip ve makul seviyelerdedir. Düzenli alımlarla portföyünüzü büyütmek adına fiyatlar şu an gayet uygundur."
     },
     {
       "symbol": "VXUS",
@@ -280,7 +280,7 @@
         "Zirveden %10.9 geri çekilmiş",
         "200 günlük ortalamanın %3.1 altında (ucuz bölge)"
       ],
-      "ai_comment": "Küresel çeşitlilik arayan uzun vadeli yatırımcılar için fiyatlar oldukça ucuz ve cazip konumda. Bu seviyelerden yapılacak düzenli alımlar gelecekte iyi kazandırabilir."
+      "ai_comment": "Amerika dışındaki dünya pazarlarına açılmak isteyenler için bu fon uzun vadeli biriktirme adına fazlasıyla ucuzdur. Coğrafi çeşitlilik sağlamak ve portföyü kartopu gibi büyütmek için ideal bir noktadadır."
     },
     {
       "symbol": "VOO",
@@ -296,7 +296,7 @@
         "Zirveden %7.2 aşağıda",
         "200 günlük ortalamanın %0.6 altında (ucuz bölge)"
       ],
-      "ai_comment": "Piyasanın genelini temsil eden bu fon, uzun vadeli birikim için güçlü fırsat sunuyor. Mevcut fiyatlar tarihsel ortalamasına kıyasla oldukça makul ve caziptir."
+      "ai_comment": "Amerikan ekonomisinin omurgası olan bu fon uzun vadeli düzenli alımlar için oldukça makul ve cazip fiyatlardadır. Zamanın gücünü arkanıza alarak birikim yapmak adına şu anki seviyeler gayet uygundur."
     },
     {
       "symbol": "VTI",
@@ -312,7 +312,7 @@
         "Zirveden %6.9 aşağıda",
         "200 günlük ortalamanın %0.6 altında (ucuz bölge)"
       ],
-      "ai_comment": "Tüm ABD piyasasını kapsayan yapısıyla uzun vadeli biriktirmek için mükemmel bir dönemdedir. Fiyatlar ucuz sayılır ve kademeli alım için idealdir."
+      "ai_comment": "Tüm Amerikan borsasını kapsayan bu geniş sepet, uzun vadeli kartopu etkisi yaratmak için mükemmel bir ucuzluktadır. Kademeli birikimlerle geleceğinizi güvence altına almak adına fiyatlar cazip fırsatlar veriyor."
     },
     {
       "symbol": "SPY",
@@ -328,7 +328,7 @@
         "Zirveden %7.1 aşağıda",
         "200 günlük ortalamanın %0.6 altında (ucuz bölge)"
       ],
-      "ai_comment": "Amerikan ekonomisinin kalbi olan bu fon, uzun vadeli yatırımlar için gayet cazip fiyatlardadır. Sabırlı biriktirme stratejisi izleyenler için düşüşler fırsattır."
+      "ai_comment": "Piyasanın kalbinin attığı bu endeks fonu uzun vadeli biriktirme stratejisi için oldukça uygun fiyat seviyelerindedir. Düzenli ve sabırlı alımlarla uzun vadede çok iyi bir sermaye birikimi sağlayabilirsiniz."
     },
     {
       "symbol": "VIG",
@@ -344,7 +344,7 @@
         "Zirveden %4.6 aşağıda",
         "200 günlük ortalamaya yakın destek bölgesinde"
       ],
-      "ai_comment": "Temettü büyümesi odaklı bu fon, uzun vadeli düzenli alımlar için istikrarlı bir seçenektir. Fiyatlar ortalamaya yakın seyretse de kademeli olarak biriktirilebilir."
+      "ai_comment": "Temettü büyümesi odaklı bu sağlam fon uzun vadeli birikimciler için dengeli ve makul fiyatlardan işlem görüyor. Çok ucuz olmasa da düzenli DCA stratejisiyle birikime devam etmek için hala güzel bir tercihtir."
     },
     {
       "symbol": "SCHD",
@@ -359,7 +359,7 @@
       "reasons": [
         "Zirveden %4.4 aşağıda"
       ],
-      "ai_comment": "Güçlü temettü ödeyen şirketleri barındıran bu sepet, uzun vadeli nakit akışı için uygundur. Fiyatlar biraz yukarıda olsa da DCA yani kademeli alım stratejisiyle biriktirilebilir."
+      "ai_comment": "Güçlü temettü ödeyen şirketleri seçen bu fon uzun vadeli düzenli alımlar için ideal bir yapı sunmaktadır. Fiyatı görece dengeli olsa da kartopu oluşturmak amacıyla kademeli olarak biriktirilebilir."
     }
   ]
 }
